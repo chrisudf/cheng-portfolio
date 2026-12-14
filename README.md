@@ -6,11 +6,11 @@ Cheng Qiu 的个人作品集。基于 Blackwall 3D 双主题模板改写：字�
 
 `dist/` 包含独立的静态网站，在项目目录运行 `python3 -m http.server 8174 --bind 127.0.0.1 --directory dist` 后打开 http://localhost:8174/ 预览。`offline/index.html` 是把所有文件内嵌进去的单文件版，可以直接双击打开。
 
-移动鼠标可横移、升降并旋转相机。按住场景或右下角的 Hold to breach 约 1.65 秒，镜头越过人物并穿过分段闸门，直接定位到作品展示区。提前松开可取消。手机上使用右下角按钮可避免误触滚动。键盘可聚焦该按钮，按住空格或回车，Esc 取消。也可使用导航或滚动链接直接查看作品。音效默认关闭。
+移动鼠标可横移、升降并旋转相机。按住场景或右下角的 Hold to breach 约 1.65 秒，镜头越过人物并穿过分段闸门，直接定位到作品展示区。提前松开可取消。手机上使用右下角按钮可避免误触滚动。键盘可聚焦该按钮，按住空格或回车，Esc 取消。也可使用导航或滚动链接直接查看作品。
 
 ## 切换主题
 
-首次访问默认蓝绿色。点击右上角音效和语言按钮之间的双色斜杠，在蓝绿色与红色之间切换。较长的斜杠标记当前配色。浏览器允许本地存储时会记住选择。两个主题复用同一场景和纹理，切换不会改变镜头位置或选中的作品。故障动效持续 320 毫秒，开启系统的减少动态效果后会跳过动效。兜帽风衣剪影在 WebGL 入口显示，静态备用图保持原构图。
+首次访问默认蓝绿色。点击右上角语言按钮左侧的双色斜杠，在蓝绿色与红色之间切换。较长的斜杠标记当前配色。浏览器允许本地存储时会记住选择。两个主题复用同一场景和纹理，切换不会改变镜头位置或选中的作品。故障动效持续 320 毫秒，开启系统的减少动态效果后会跳过动效。兜帽风衣剪影在 WebGL 入口显示，静态备用图保持原构图。
 
 ## 空间导航
 
@@ -25,9 +25,9 @@ Cheng Qiu 的个人作品集。基于 Blackwall 3D 双主题模板改写：字�
 ## 编辑与打包
 
 - 可编辑入口为 `src/index.html`，构建时会生成压缩的 `dist/index.html`，图像与标志也放在 `dist/` 中。姓名、项目、城市和邮箱在 HTML 中，中英文使用元素内容及 `data-cn` 属性。标题字标 CHENG.Q 是 `src/index.html` 里 `#name` 下的 SVG 路径（视图框 800 × 145），标志 `dist/mark.svg` 是同款 CQ 字形。
-- 主逻辑和样式在 `src/main.js`、`src/wall.js`、`src/style.css`、`src/gallery.js`、`src/gallery.css`、`src/detail.js` 和 `src/detail.css`。在 `src/detail.js` 的 `stories` 数组中修改双语介绍和色板，在 `study` 函数中编辑各自的 SVG 图形。时间使用 Australia/Brisbane。修改源码后运行 `node build.mjs`，使用构建工具 esbuild 0.28.2 压缩并写入 dist，再运行 `node offline.mjs` 生成单文件版。首次构建需要 npm 或通过 ESBUILD 环境变量指定已安装的 esbuild 可执行文件；Windows 上 `npx` 会报 ENOENT，先 `npm i esbuild@0.28.2` 再把 ESBUILD 指向 `node_modules/@esbuild/win32-x64/esbuild.exe`。部署和运行无需安装包。
+- 主逻辑和样式在 `src/main.js`、`src/wall.js`、`src/style.css`、`src/gallery.js`、`src/gallery.css`、`src/detail.js` 和 `src/detail.css`。在 `src/detail.js` 的 `stories` 数组中修改双语介绍和色板，在 `study` 函数中编辑各自的 SVG 图形。时间使用 Australia/Brisbane。修改源码后先 `npm ci` 安装构建工具 esbuild 0.28.2（版本锁在 package.json），再运行 `npm run build`：压缩写入 dist，并生成单文件版 `offline/index.html`。也可以用 ESBUILD 环境变量指定一个 esbuild 可执行文件，跳过 npm。部署和运行无需安装包。推送和 PR 时 GitHub Actions 会重新构建，dist、offline 与源码不一致或超出体积预算时报错。
 - 当前展厅按三件作品布局。封面 `wing.webp`、`scan.webp`、`cart.webp` 由 `art/covers.mjs` 生成 SVG，再用 `python art/covers.py`（无头 Chrome 截图 + Pillow 转 WebP）渲染到 dist。替换封面时请保持三张图尺寸一致，沿用 1024 × 508 WebP；网格和列表视图会把封面裁成 1.62 和 2.7 的比例，文字要放在中间安全区。改变作品数量时需要同步调整纹理分区、着色器、轮播索引及总数。
-- `node size.mjs` 统计原始体积及压缩估算，并检查四档 gzip 预算，初始代码 12 KiB、加载 WebGL 后 19 KiB、含展厅 21 KiB、含详情 27 KiB（比模板各放宽 1 KiB：字标多了三个字形、双语文案更长；新封面比原图小约 95 KB，总体积反而下降），以及 375 KiB 全部静态文件原始体积预算。为减少样式请求，展厅和公共样式在构建时合并，因此 WebGL 阶段预算从 17 KiB 调整为 18 KiB。图片不重复压缩。预览 HTTP 服务没有配置 gzip，实际传输量随托管压缩和缓存而变。
+- `node size.mjs` 统计原始体积及压缩估算，并检查四档 gzip 预算，初始代码 12 KiB、加载 WebGL 后 18 KiB、含展厅 20 KiB、含详情 26 KiB，以及 375 KiB 全部静态文件原始体积预算。为减少样式请求，展厅和公共样式在构建时合并，因此 WebGL 阶段预算从 17 KiB 调整为 18 KiB。图片不重复压缩。预览 HTTP 服务没有配置 gzip，实际传输量随托管压缩和缓存而变。
 
 ## 场景与性能
 

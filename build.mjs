@@ -1,8 +1,12 @@
 // Build-time tool only. Runtime files in dist/ have no package dependencies.
+// esbuild comes from package.json (`npm ci`); ESBUILD can point at a standalone binary instead.
 import {execFileSync} from 'node:child_process'
 import {readFileSync, writeFileSync} from 'node:fs'
-const args=process.env.ESBUILD ? [process.env.ESBUILD] : ['npx','--yes','esbuild@0.28.2']
-const [tool,...prefix]=args
+const esbuild=process.env.ESBUILD ? null : await import('esbuild')
+function minify(input,css,esm){
+  if(esbuild)return esbuild.transformSync(input,{minify:true,target:'es2022',...(css?{loader:'css'}:{format:esm?'esm':'iife',charset:'utf8'})}).code
+  return execFileSync(process.env.ESBUILD,['--minify','--target=es2022',...(css?['--loader=css']:[esm?'--format=esm':'--format=iife','--charset=utf8'])],{input})
+}
 // Inline WebGL 1 constants in the two render modules only (WebGLRenderingContextBase).
 const enums={
   TEXTURE_2D:3553,TEXTURE_MIN_FILTER:10241,TEXTURE_WRAP_S:10242,TEXTURE_WRAP_T:10243,
@@ -39,7 +43,6 @@ for(const name of ['main.js','wall.js','style.css','gallery.js','detail.js','det
       return result
     })
   }
-  const output=execFileSync(tool,[...prefix,'--minify','--target=es2022',...(css?['--loader=css']:[name==='detail.js'?'--format=esm':'--format=iife','--charset=utf8'])],{input})
-  writeFileSync('dist/'+name,output)
+  writeFileSync('dist/'+name,minify(input,css,name==='detail.js'))
 }
 await import('./size.mjs')
