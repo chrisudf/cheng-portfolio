@@ -108,7 +108,7 @@ window.createWall = (canvas,input)=>{
         gl_FragColor=vec4(.01+light*max(0.,mask-.53),1.);return;
       }
       if(k==7.){
-        vec2 uv=vec2(.5+.499*n.x,(seed+.5-.497*n.y)/3.);
+        vec2 uv=vec2(.5+.499*n.x,(seed+.5-.49*n.y)/3.);
         vec2 edge=1.-abs(n.xy);
         vec3 rgb=texture2D(covers,uv).rgb;
         float border=min(edge.x,edge.y*.5);
@@ -318,7 +318,7 @@ window.createWall = (canvas,input)=>{
   face([-45,0,-1],[45,0,-1],[45,0,111],[-45,0,111],[0,1,0],-2,0)
   const lights=data.length/8
   for(const i of lanes)face([-4.5,-.8,-.31],[1.9,-.8,-.31],[1.9,.8,-.31],[-4.5,.8,-.31],[0,0,0],9,i)
-  const count=3100
+  const count=2200
   for(let i=0;i<count;i++){
     const pos=[rand()*13-6.5,rand()*11,rand()*84],s=rand()
     for(const f of [-1,1]) for(const [u,v] of [[-1,-1],[-1,1],[1,-1]])data.push(...pos,u*f,v*f,0,6,s)
@@ -398,7 +398,7 @@ window.createWall = (canvas,input)=>{
     canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio)
     aspect=width/height
     fov=Math.min(1.5,Math.max(.97,aspect*1.57))
-    n=mobile?1350:2200
+    n=mobile?1350:count
     mw=Math.ceil(canvas.width*.45);mh=Math.ceil(canvas.height*.45)
     texture(reflection,mw,mh)
     gl.bindFramebuffer(gl.FRAMEBUFFER,target)
