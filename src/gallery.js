@@ -1,0 +1,194 @@
+// This module is loaded after the first frame. The three images share one texture.
+window.mountGallery=async (gl,input,texture,ready)=>{
+  const {work,space,projects:tiles,dialog}=input
+  const images=tiles.map(button=>button.querySelector('img'))
+  const views=[...work.querySelectorAll('.view button')]
+  const view=views[0]
+  const deck=work.querySelector('.deck')
+  const tracks=deck.querySelector('.tracks')
+  const counter=deck.querySelector('#counter')
+  await Promise.all(images.map(img=>{img.loading='eager';return img.decode()}))
+  if(gl.isContextLost())return
+  const w=images[0].naturalWidth,h=images[0].naturalHeight
+  if(images.some(img=>img.naturalWidth!==w||img.naturalHeight!==h)||h*3>gl.getParameter(gl.MAX_TEXTURE_SIZE))throw Error()
+  gl.activeTexture(gl.TEXTURE2)
+  texture(gl.createTexture(),w,h*3)
+  images.forEach((img,i)=>gl.texSubImage2D(gl.TEXTURE_2D,0,0,h*i,gl.RGBA,gl.UNSIGNED_BYTE,img))
+  gl.activeTexture(gl.TEXTURE1)
+  let selected=0,grid=!!input.list
+  const sections=[...space.querySelectorAll('section')]
+  let flight=0,leaving=false
+  function approach(){
+    work.classList.toggle('approach',input.travel<.91||input.station>.1||!!flight)
+    sections.forEach(el=>{
+      if(el===work)return
+      const d=el.offsetTop-scrollY
+      el.classList.toggle('passing',!!flight||d>innerHeight*.46||d< -el.offsetHeight*.5)
+    })
+  }
+  const root=document.documentElement
+  function stop(){
+    if(!flight)return
+    cancelAnimationFrame(flight)
+    flight=0
+    input.skip=false
+    root.classList.remove('route')
+    approach()
+  }
+  // Link navigation follows a single eased path. Native input can interrupt it.
+  space.addEventListener('click',e=>{
+    const a=e.target.closest('a[href^="#"]')
+    if(!a||!space.classList.contains("rooms")||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+    const target=sections.find(s=>'#'+s.id===a.hash)
+    if(!target)return
+    e.preventDefault()
+    if(location.hash!==a.hash)history.pushState(null,'',a.hash)
+    leaving=false
+    travel(target)
+  })
+  function travel(target){
+    if(scrollY===target.offsetTop&&!flight)return
+    cancelAnimationFrame(flight)
+    const start=performance.now(),from=scrollY,to=target.offsetTop
+    const duration=leaving?790:Math.min(1520,730+270*Math.abs(to-from)/innerHeight)
+    input.skip=target!==work
+    root.classList.add('route')
+    function go(now){
+      const t=Math.min(1,Math.max(0,(now-start)/duration))
+      scrollTo({top:from+(to-from)*t*t*(3-2*t),behavior:'instant'})
+      if(t===1){
+        stop()
+        target.focus({preventScroll:true})
+        if(leaving)history.replaceState(null,'','#'+target.id)
+      }else flight=requestAnimationFrame(go)
+    }
+    flight=requestAnimationFrame(go)
+    approach()
+  }
+  for(const event of ['touchstart','keydown','popstate'])addEventListener(event,stop,{passive:true})
+  addEventListener('scroll',approach,{passive:true})
+  addEventListener('resize',approach)
+  approach()
+  const tabs=tiles.map((tile,i)=>{
+    const tab=document.createElement('button')
+    tab.title=tile.querySelector('.name').textContent
+    tab.setAttribute('aria-label',tab.title)
+    tab.onclick=()=>change(i)
+    tracks.append(tab)
+    return tab
+  })
+  function change(i){
+    // The camera has a continuous target. Only the visible labels wrap.
+    input.turn=(input.turn||0)+(i-selected+4)%3-1
+    selected=input.index=i
+    counter.textContent='0'+(i+1)
+    tiles.forEach((tile,j)=>{
+      const side=(j-i+3)%3
+      tile.dataset.place=['front','right','left'][side]
+      tabs[j].setAttribute('aria-pressed',i===j)
+    })
+    if(tiles.includes(document.activeElement))tiles[i].focus({preventScroll:true})
+  }
+  function mode(){
+    const live=input.motion.matches&&!gl.isContextLost(),show=live&&!grid
+    if(show)work.querySelector('.projects').classList.remove('rows')
+    input.list=!show
+    space.classList.toggle('rooms',live)
+    work.classList.toggle('gallery',show)
+    view.hidden=!live
+    deck.hidden=!show
+    for(const [i,button] of views.entries()){
+      button.setAttribute('aria-pressed',i===(show?0:work.querySelector('.rows')?2:1))
+    }
+    input.sync()
+  }
+  input.flat=()=>{grid=true;mode()}
+  view.onclick=()=>{grid=false;mode()}
+  input.select=change
+  change(input.index||0)
+  input.motion.addEventListener('change',mode)
+  mode()
+  ready()
+  // Once the grid collapses into a stage, re-align any deep link.
+  document.querySelector("section:target")?.scrollIntoView({behavior:"instant"})
+
+  const inView=()=>!input.list&&!dialog.open&&Math.abs(work.offsetTop-scrollY)<3
+  let previous=0,switched=false,accum=0,direction=0
+  const step=dir=>change((selected+dir+3)%3)
+  for(const [i,button] of deck.querySelectorAll('.help button').entries())button.onclick=()=>step(i?1:-1)
+  // Ignore decaying inertia, but accept a new impulse before the tail ends.
+  let lastDelta=0,changedAt=0,horizontal
+  space.addEventListener('wheel',e=>{
+    if(e.ctrlKey||input.list)return
+    const now=performance.now()
+    const sideways=Math.abs(e.deltaX)>Math.abs(e.deltaY)
+    const rotate=sideways||e.shiftKey
+    const delta=(sideways?e.deltaX:e.deltaY)*(e.deltaMode?36:1)
+    if(!delta)return
+    const dir=Math.sign(delta)
+    // Keep the rest of a swipe on its original axis through the camera move.
+    const tail=now-previous<150
+    if(leaving&&(tail||flight)&&dir===direction){
+      previous=now
+      e.preventDefault()
+      return
+    }
+    leaving=false
+    if(flight){stop();return}
+    const i=sections.findIndex(s=>Math.abs(s.offsetTop-scrollY)<3)
+    const next=sections[i+dir]
+    if(i<0||(rotate?i!==1:!next||dir>0&&sections[i].offsetHeight>innerHeight+2))return
+    const fresh=horizontal!==rotate||!tail||dir!==direction||
+      (now-changedAt>370 && Math.abs(delta)>=Math.max(16,lastDelta))||
+      (now-changedAt>235 && Math.abs(delta)>Math.max(10,lastDelta*1.8))
+    horizontal=rotate
+    lastDelta=Math.abs(delta)
+    previous=now
+    if(fresh){accum=0;switched=false}
+    direction=dir
+    e.preventDefault()
+    if(switched)return
+    accum+=Math.abs(delta)
+    if(accum>=24){
+      if(rotate)step(dir)
+      else{
+        leaving=true
+        travel(next)
+      }
+      changedAt=now
+      switched=true
+      accum=0
+    }
+  },{passive:false})
+  window.addEventListener('keydown',e=>{
+    if(!inView()||e.metaKey||e.altKey||e.ctrlKey)return
+    if(['ArrowLeft','ArrowRight'].includes(e.key)){
+      e.preventDefault()
+      if(e.repeat)return
+      step(e.key==='ArrowLeft'?-1:1)
+      tiles[selected].focus({preventScroll:true})
+    }
+  })
+  let start
+  const cancel=()=>{start=null;input.drag=0}
+  work.addEventListener('touchstart',e=>{
+    cancel()
+    if(e.touches.length===1&&inView())start=e.touches[0]
+  },{passive:true})
+  work.addEventListener('touchmove',e=>{
+    if(!start)return
+    const dx=start.clientX-e.touches[0].clientX
+    input.drag=Math.max(-1,Math.min(1,dx/(innerWidth*.68)))
+  },{passive:true})
+  work.addEventListener('touchcancel',cancel)
+  work.addEventListener('touchend',e=>{
+    if(!start||!inView())return cancel()
+    const dx=start.clientX-e.changedTouches[0].clientX
+    if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(start.clientY-e.changedTouches[0].clientY))
+      step(Math.sign(dx))
+    cancel()
+  },{passive:true})
+  gl.canvas.addEventListener('webglcontextlost',()=>{
+    grid=true;mode()
+  })
+}
