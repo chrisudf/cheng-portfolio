@@ -177,15 +177,16 @@ window.mountGallery=async (gl,input,texture,ready)=>{
       tiles[selected].focus({preventScroll:true})
     }
   })
-  // Touch swipes and mouse drags share one path. A drag swallows the click that
-  // ends it, so letting go over a cover does not open it.
+  // Touch swipes and mouse drags share one path. A mouse drag swallows the click
+  // that ends it, so letting go over a cover does not open it. Taps and keyboard
+  // clicks (detail 0) always pass.
   let start,dragged
   const cancel=()=>{start=null;input.drag=0}
   const begin=p=>{cancel();dragged=false;if(inView())start=p}
   const move=p=>{
     if(!start)return
     const dx=start.clientX-p.clientX
-    if(Math.abs(dx)>6)dragged=true
+    if(Math.abs(dx)>6&&p.buttons)dragged=true
     input.drag=Math.max(-1,Math.min(1,dx/(innerWidth*.68)))
   }
   const end=p=>{
@@ -200,7 +201,7 @@ window.mountGallery=async (gl,input,texture,ready)=>{
   work.addEventListener('mousedown',e=>e.button||begin(e))
   addEventListener('mousemove',e=>e.buttons&1?move(e):start&&cancel())
   addEventListener('mouseup',e=>start&&end(e))
-  work.addEventListener('click',e=>{if(dragged){dragged=false;e.preventDefault();e.stopPropagation()}},true)
+  work.addEventListener('click',e=>{if(dragged&&e.detail){dragged=false;e.preventDefault();e.stopPropagation()}},true)
   gl.canvas.addEventListener('webglcontextlost',()=>{
     grid=true;mode()
   })
