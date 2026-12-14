@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1136" height="180" viewBox="0 0 1136 180" fill="#edfcff">
+<g transform="translate(4 7) scale(1.18)" fill="#fff">
+  <path d="M57 14H192L168 38H73L51 57L42 85L51 94H88L110 118H30L7 95L23 45Z"/>
+  <path d="M168 46H137L124 70L145 92Z"/>
+  <path d="M77 68H108L140 102H163L190 79L174 126H131Z"/>
+
+</g>
+<g transform="translate(280 12)">
+<defs><g id="cq-word"><g transform="translate(33 8) skewX(-10)" fill-rule="evenodd"><path transform="translate(0)" d="M21 0H116V32L106 42H81V31H43L36 38V94L43 101H81V89H116V111L95 132H20L0 112V21Z"/><path transform="translate(126)" d="M0 0H36V50H80V0H116V125L109 132H80V81H36V132H0Z"/><path transform="translate(252)" d="M0 0H111V21L102 30H36V51H99V79H36V102H111V132H0Z"/><path transform="translate(373)" d="M0 0H36L85 74V0H120V132H84L35 58V132H0Z"/><path transform="translate(503)" d="M21 0H121V30H44L36 38V94L44 102H85V81H62V54H121V111L100 132H20L0 112V21Z"/><path transform="translate(682)" d="M21 0H105L125 20V111L118 118L137 137H98L93 132H20L0 112V21ZM44 30L36 38V95L43 102H66L49 85H82L89 92V38L81 30Z"/></g></g>
+<clipPath id="bands"><path d="M0 0H856V47H0ZM0 50H856V105H0ZM0 109H856V156H0Z"/></clipPath>
+<clipPath id="shift"><path d="M0 47H856V50H0ZM0 105H856V109H0Z"/></clipPath></defs>
+<use xlink:href="#cq-word" fill="#50f6ff" opacity=".72" x="-3" y="3"/>
+<use xlink:href="#cq-word" clip-path="url(#bands)"/>
+<g clip-path="url(#shift)"><use xlink:href="#cq-word" x="9"/></g>
+<path d="M4 31H74V33H4ZM186 85h105v2H186ZM353 129h73v2H353ZM571 18h77v2H571ZM730 70h111v2H730Z"/>
+</g>
+</svg>

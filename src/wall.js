@@ -43,7 +43,7 @@ window.createWall = (canvas,input)=>{
         // Rotate each panel around its vertical axis as it recedes to either side.
         float delta=mod(seed-room.x+1.5,3.)-1.5;
         float a=abs(delta), turn=delta*.68;
-        float spread=room.y<=1.?1.98:1.36+.085*min(room.y,2.);
+        float spread=room.y<=1.?1.98:min(1.36+.085*min(room.y,2.),2.23*room.z+.06);
         spread+=smoothstep(1.,1.48,a);
         float v=2.85/lens.z;
         float w=room.z*v*room.y;
@@ -70,7 +70,7 @@ window.createWall = (canvas,input)=>{
         float band=length(radial)-wave.z*2.3;
         float shock=exp(-90.*band*band)*max(0.,1.-wave.z);
         clip+=.24*depth/metric*(push*delta/(d+.04)+shock*radial/(length(radial)+.02));
-        glow=(.45+.38*sin(t*1.6+seed*60.)+push+shock+rush*.75)*smoothstep(.2,2.,depth);
+        glow=(.45+.2*sin(t*1.6+seed*60.)+push+shock+rush*.75)*smoothstep(.2,2.,depth);
         vec2 ray=normalize(v.xy+vec2(.001));
         vec2 streak=ray*n.y*(.5+seed*1.9)+vec2(-ray.y,ray.x)*n.x*.014;
         clip+=mix(n.xy*vec2(.012,.018+.06*step(.88,seed)),streak,rush)*lens.yz;
@@ -90,7 +90,8 @@ window.createWall = (canvas,input)=>{
     uniform vec4 zone;
     float grain(vec2 uv){return texture2D(noiseTex,uv/256.).r;}
     void main(){
-      float k=tag.x, seed=tag.y, t=move.x, rush=move.y;
+      // Interpolated ids are not exact on every GPU (6.9999 != 7.), so round before comparing.
+      float k=floor(tag.x+.5), seed=tag.y, t=move.x, rush=move.y;
       vec3 light=mix(vec3(.085,.87-.39*zone.y,1.),vec3(1.,.049,.087),zone.w);
       if(k>=8.){
         if(k==8.){
@@ -112,7 +113,7 @@ window.createWall = (canvas,input)=>{
         vec3 rgb=texture2D(covers,uv).rgb;
         float border=min(edge.x,edge.y*.5);
         float corner=1.-step(.07,edge.x+edge.y*.5);
-        rgb*=1.-.62*smoothstep(.05,1.,n.z);
+        rgb*=1.-.4*smoothstep(.05,1.,n.z);
         rgb+=light*(1.-smoothstep(.0,.008,border))*(.45+corner);
         rgb+=light*.16*exp(-border*45.);
         gl_FragColor=vec4(rgb,1.);return;
@@ -127,7 +128,7 @@ window.createWall = (canvas,input)=>{
       vec3 col;
       if(k==-2.){
         vec2 uv=p.xz;
-        float chips=grain(uv*vec2(18.,92.))-.5;
+        float chips=(grain(uv*vec2(18.,92.))-.5)*exp(-dist*.035);
         float ripple=grain(uv*vec2(3.,33.))-.5;
         vec2 tile=fract(uv*vec2(.65,1.1));
         float seam=min(min(tile.x,1.-tile.x),min(tile.y,1.-tile.y));
@@ -169,7 +170,7 @@ window.createWall = (canvas,input)=>{
         float row=floor(uv.y*8.);
         float bars=grain(vec2(floor(uv.x*22.)+.5,floor(seed*102.)+.5));
         float pixels=grain(vec2(floor(uv.x*22.),row));
-        float fleck=grain(uv*vec2(11.,68.));
+        float fleck=mix(.5,grain(uv*vec2(11.,68.)),.6*exp(-dist*.05));
         float line=pow(bars,10.)*1.7;
         float flash=exp(-abs(fract(h*.13+seed*4.+t*.16)-.5)*18.);
         line*=.7+flash*1.6;
@@ -195,8 +196,8 @@ window.createWall = (canvas,input)=>{
         col+=light*seed*.18*fade;
         col+=light*exp(-abs(p.x)*.19)*mist*mist*fog*.62;
         float dots=grain(uv*104.);
-        col*=mix(.3+smoothstep(.64,.89,dots)*1.6,1.28,zone.w);
-        col+=light*(.16+dots)*exp(-abs(fract(h*.53)-.5)*83.)*seed;
+        col*=mix(mix(.68,.3+smoothstep(.64,.89,dots)*1.6,.45*exp(-dist*.06)),1.28,zone.w);
+        col+=light*(.16+.5*dots)*exp(-abs(fract(h*.53)-.5)*83.)*seed;
       }
       col*=1.-.48*room.w-.34*zone.x;
       
@@ -393,11 +394,11 @@ window.createWall = (canvas,input)=>{
     width=canvas.clientWidth; height=canvas.clientHeight
     if(!width||!height)return
     const mobile=width<740
-    const ratio=Math.min(devicePixelRatio,mobile?1.25:1.4,Math.sqrt(1500000/(width*height)))*quality
+    const ratio=Math.min(devicePixelRatio,mobile?1.25:1.4,Math.sqrt(2400000/(width*height)))*quality
     canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio)
     aspect=width/height
     fov=Math.min(1.5,Math.max(.97,aspect*1.57))
-    n=mobile?1350:count
+    n=mobile?1350:2200
     mw=Math.ceil(canvas.width*.45);mh=Math.ceil(canvas.height*.45)
     texture(reflection,mw,mh)
     gl.bindFramebuffer(gl.FRAMEBUFFER,target)

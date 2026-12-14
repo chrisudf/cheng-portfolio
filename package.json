@@ -2,7 +2,7 @@
   "name": "cheng-portfolio",
   "private": true,
   "type": "module",
-  "description": "Build tools for the Cheng.Q portfolio. The site in dist/ has no runtime dependencies.",
+  "description": "Build tools for the Cheng Q portfolio. The site in dist/ has no runtime dependencies.",
   "scripts": {
     "build": "node build.mjs && node offline.mjs",
     "size": "node size.mjs",
