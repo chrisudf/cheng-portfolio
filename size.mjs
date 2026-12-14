@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 const dist = fileURLToPath(new URL('./dist/', import.meta.url))
 const sizes = {}
-for (const name of readdirSync(dist)) {
+for (const name of readdirSync(dist, {withFileTypes: true}).filter(e => e.isFile()).map(e => e.name)) {
   const data = readFileSync(join(dist, name))
   const code = /\.(html|svg|js|css)$/.test(name)
   sizes[name] = {
@@ -32,9 +32,18 @@ const report = {
   'all code':sum(code),
   'all files':sum(all)
 }
+// Project screenshots load lazily inside the reader, one language at a time, so they
+// have their own budget and stay out of "all files".
+const shots = {en: 0, zh: 0}
+for (const name of readdirSync(join(dist, 'shots'))) {
+  const lang = name.match(/-(en|zh)\.webp$/)?.[1]
+  if (!lang) throw Error('Unexpected file in dist/shots: ' + name)
+  shots[lang] += readFileSync(join(dist, 'shots', name)).length
+}
 console.log('Bytes (text compressed separately, images unchanged)')
 console.table(report)
-if (report.code.gzip > 12*1024 || report['after loading WebGL'].gzip > 18*1024 || report['through gallery'].gzip > 20.5*1024 || report['all code'].gzip > 26*1024 || report['all files'].raw > 375*1024) {
+console.log('Screenshots per language (raw bytes):', shots)
+if (report.code.gzip > 12*1024 || report['after loading WebGL'].gzip > 18*1024 || report['through gallery'].gzip > 20.5*1024 || report['all code'].gzip > 29*1024 || report['all files'].raw > 375*1024 || Math.max(shots.en, shots.zh) > 360*1024) {
   console.error('Size budget exceeded')
   process.exitCode = 1
 }

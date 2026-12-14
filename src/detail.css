@@ -22,12 +22,31 @@ dialog button:hover{color:var(--accent)}
 .palette{display:flex;margin-top:2em;gap:3%;letter-spacing:.02em;color:#b6b4ba}
 .palette span{flex:1}
 .palette span:before{content:"";display:block;background:var(--swatch);height:12px;margin-bottom:9px}
+.stack{margin:1.2em 0 .5em;font:500 clamp(.72rem,.85vw,.86rem)/1.6 var(--mono);color:#9d9ba3}
+.repo{display:inline-block;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:.25em}
+.repo:hover{color:white}
+.shots{margin-top:clamp(40px,7vh,88px)}
+.shots[hidden]{display:none}
+.shots-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.6em 1.5em;margin-bottom:clamp(16px,2.4vh,26px)}
+.shots-head b{font:600 clamp(.72rem,.85vw,.86rem)/1.4 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--accent)}
+.shots-head span{color:#9d9ba3;font-size:clamp(.85rem,.95vw,.95rem)}
+.frames{display:grid;gap:clamp(14px,2vw,28px);align-items:start;max-width:min(100%,1000px)}
+.frames.row{max-width:min(100%,calc(var(--span) * min(72vh,700px)))}
+.shot a{display:block;cursor:zoom-in}
+.shot img{display:block;width:100%;height:auto;border:1px solid #2c2c33;border-radius:10px;background:#141418;transition:border-color .2s}
+.shot a:hover img,.shot a:focus-visible img{border-color:var(--accent)}
+.shot p{margin:.8em 0 0;font-size:clamp(.85rem,.95vw,.95rem);line-height:1.5;color:#b6b4ba}
 figure{margin:clamp(40px,7vh,88px) 0}
 figure svg{display:block;width:100%;background:linear-gradient(135deg,#1b1b22,#101013);color:var(--accent)}
 figcaption b{display:block;margin-bottom:1.5em;color:var(--accent)}
 .next{font-size:clamp(2rem,5.7vw,5rem);text-align:left;border-top:1px solid #414148;width:100%;padding:clamp(44px,6vw,88px) 0}
 .next span{margin-bottom:1.5em;color:white;-webkit-text-stroke:0}
 @keyframes reveal{from{opacity:0;transform:translateY(12px)}}
+@media(max-width:640px){
+  /* A landscape and a portrait shot side by side leave the portrait one too narrow. */
+  .frames.mixed{grid-template-columns:1fr!important;max-width:none}
+  .frames.mixed .shot:last-child{max-width:72%}
+}
 @media(max-width:940px){
   .lead,figure{grid-template-columns:1fr;gap:24px}
   .palette{margin-top:1.5em}

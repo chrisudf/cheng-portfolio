@@ -1,30 +1,51 @@
+// Each story: title, intro, study heading, study note, palette, stack, repository,
+// screenshots. Screenshots live in shots/<name>-<en|zh>.webp; width and height are
+// the English file's, and their ratio sets each column so a row shares one height.
 const stories=[
   [
-    ['A watchlist with wings','会飞的自选股'],
-    ['An Android app for the stocks I follow. Each card shows the live price, where it sits inside its own PE band and what changed overnight, from new SEC filings to unusual options volume. Quotes stream in over a WebSocket, so the screen moves with the market instead of waiting for a refresh.',
-     '一款跟踪自选股的安卓 app。每张卡片显示实时价格、当前处在自身市盈率区间的哪个位置，以及隔夜发生的变化，从新的 SEC 公告到异常的期权成交。行情通过 WebSocket 推送，屏幕随市场跳动，不用等下拉刷新。'],
+    ['Your watchlist, with context','带着上下文的自选股'],
+    ['An Android app for the stocks I follow. Each row shows the live price, how far it sits from its own value zone and which risk lights are on. Tap a ticker for the chart, valuation, insider trades, new filings and what the big 13F funds did last quarter. Quotes stream over a WebSocket from my own FastAPI backend, and alerts reach the phone through Firebase.',
+     '一款跟踪自选股的安卓 app。每一行显示实时价格、离它自己的价值区有多远、亮了哪几盏风险灯。点进个股，能看到走势、估值、内部人交易、新公告，以及大机构上一季度在 13F 里的增减仓。行情由我自己写的 FastAPI 后端经 WebSocket 推送，提醒通过 Firebase 推到手机。'],
     ['Valuation band','估值区间'],
     ['Price is earnings times a multiple. Draw the range of multiples a stock has traded at over the years and today’s price lands somewhere inside that band. The marker shows how far it sits from the cheap edge and from the expensive one.',
      '价格等于每股收益乘以市盈率。把一只股票多年来的市盈率范围画成一条带，今天的价格就落在带里的某个位置。标记显示它离便宜的一边和贵的一边各有多远。'],
-    ['#3DF5C8','#2A6F97','#0B1620']
+    ['#3DF5C8','#2A6F97','#0B1620'],
+    'React Native · Expo · TypeScript · FastAPI · WebSocket · Firebase',
+    'tickerwing',
+    [true,
+      ['wing-list',540,1169,['Watchlist: live price, distance to the value zone and risk lights','自选列表：实时价格、离价值区的距离和风险灯']],
+      ['wing-detail',540,1169,['Ticker page: a year of closes against the value zone','个股页：一年的收盘走势和价值区']]],
+    ['Captured from the app running on real data from the 14 Dec 2026 close.','截自 app 实际运行，数据是 2026-12-14 收盘。']
   ],
   [
-    ['Reading the filings before the bell','开盘前读完公告'],
-    ['A Python scanner that runs on a small cloud server several times a day. It checks every stock on the watchlist for new 8-K filings, share dilution, broken trends and unusual options flow, then sends a single email that puts what needs attention first. More than nine hundred tests keep each signal honest.',
-     '一个跑在小型云服务器上的 Python 扫描器，每天定时运行几次。它逐只检查自选股的新 8-K 公告、增发稀释、趋势破位和异常期权成交，再发出一封邮件，把最该先看的放在最前面。九百多个测试守着每一条信号。'],
+    ['The market, read twice a day','每天读两遍市场'],
+    ['A Python scanner on a small cloud server. Shortly after the open and again before the close it works through every stock on the watchlist: value zone, trend and drawdown, new 8-K filings, share offerings, insider buying and unusual options volume. Then it sends one email, sorted by what can be acted on, down to a specific option contract. Between scans it checks SEC filings every 15 minutes, and more than nine hundred tests keep each signal honest.',
+     '一个跑在小型云服务器上的 Python 扫描器。开盘后不久和收盘前各跑一次，逐只检查自选股：价值区、趋势和回撤、新的 8-K 公告、增发、内部人买入和异常期权成交。然后发出一封邮件，按能不能动手排序，具体到哪一张期权合约。两次扫描之间每 15 分钟查一次 SEC 公告，九百多个测试守着每一条信号。'],
     ['Signal triage','信号分级'],
-    ['Every row is a stock and every column a check. Most cells stay dark. Only a cell that turns red or orange earns a line in the morning email.',
-     '每一行是一只股票，每一列是一项检查。大多数格子保持暗色，只有亮成红色或橙色的那一格，才会写进早上的邮件。'],
-    ['#FF8A1F','#FF2E63','#140D12']
+    ['Every row is a stock and every column a check. Most cells stay dark. Only a cell that turns red or orange earns a line in the email.',
+     '每一行是一只股票，每一列是一项检查。大多数格子保持暗色，只有亮成红色或橙色的那一格，才会写进邮件。'],
+    ['#FF8A1F','#FF2E63','#140D12'],
+    'Python · pandas · yfinance · SEC EDGAR · cron · Resend',
+    'watchlist-scanner',
+    [false,
+      ['scan-table',1400,629,['The overview table, sorted by what can be acted on','概览表，按能不能动手排序']],
+      ['scan-card',1000,567,['One stock’s signal, with a suggested put to sell','单只股票的信号，附一张建议卖出的看跌期权']]],
+    ['Captured from the report for the 14 Dec 2026 close, watchlist only.','截自 2026-12-14 收盘的报告，只含自选股。']
   ],
   [
     ['Two shelves, one price','两家货架，一个价格'],
-    ['A Chrome extension that compares Coles and Woolworths while you shop. It adds an overlay to product pages, keeps a list of the items you care about and checks their prices every day at noon, then sends a notification or an email when one drops.',
-     '一个 Chrome 插件，逛超市网站时直接比较 Coles 和 Woolworths 的价格。它在商品页上加一层浮窗，把关心的商品存进清单，每天中午查一次价，降价时弹出通知或发邮件提醒。'],
+    ['A Chrome extension that compares Coles and Woolworths while you shop. On a product page it finds the same item at the other store by its barcode and compares multi-buy deals per unit. Items go on a list with a target price. Woolworths prices are checked every day at noon, and a notification or an email arrives when something reaches its target. It runs in your own browser, so the stores see an ordinary visit instead of a scraper.',
+     '一个 Chrome 插件，逛超市网站时直接比较 Coles 和 Woolworths 的价格。在商品页上，它按条形码找到另一家的同一件商品，多件优惠按单件折算后再比。商品可以加进清单并设目标价；Woolworths 的价格每天中午查一次，到价时弹通知或发邮件。它跑在你自己的浏览器里，超市看到的是一次普通访问，而不是爬虫。'],
     ['Unit price check','单价核对'],
     ['Divide the shelf price by the pack size and compare the result with the unit price the store prints. When the two differ by more than double, the extension shows its own number instead.',
      '用售价除以规格，再和店家标出的单价对比。两者相差两倍以上时，插件改为显示自己算出的单价。'],
-    ['#C6FF3D','#FF4F6D','#111417']
+    ['#C6FF3D','#FF4F6D','#111417'],
+    'JavaScript · Chrome Manifest V3 · Shadow DOM · Resend',
+    'price-cart-extension',
+    [true,
+      ['cart-overlay',1000,818,['The overlay on a product page: the same item at both stores','商品页浮层：同一件商品在两家的价格']],
+      ['cart-list',600,981,['The price list: target prices, a paused item and a match at both stores','比价清单：目标价、暂停的条目，以及两家都到价的商品']]],
+    ['The extension’s real code running on saved product data. The product page behind the overlay is a placeholder.','插件的真实代码，跑在保存下来的商品数据上；浮层后面的商品页是占位图。']
   ]
 ]
 
@@ -79,9 +100,20 @@ export function createReader(input,dialog,projects){
   function draw(i){
     current=input.index=i
     input.select?.(i)
-    const [title,intro,heading,note,palette]=stories[i]
+    const [title,intro,heading,note,palette,stack,repo,[row,...shots],source]=stories[i]
     const cn=document.documentElement.lang==='zh-CN'
     const t=pair=>pair[+cn]
+    // A row shares one height, so each column gets its image's aspect ratio in fr.
+    const ratio=([,w,h])=>w/h
+    const columns=row?shots.map(s=>ratio(s).toFixed(3)+'fr').join(' '):'1fr'
+    const span=row?shots.reduce((sum,s)=>sum+ratio(s),0):Math.max(...shots.map(ratio))
+    // Stacked shots keep their relative pixel widths, so their text comes out the same size.
+    const widest=Math.max(...shots.map(([,w])=>w))
+    const frames=shots.map(([file,w,h,caption])=>`
+            <div class="shot"${row?'':` style="max-width:${(100*w/widest).toFixed(1)}%"`}>
+              <a href="shots/${file}-${cn?'zh':'en'}.webp" target="_blank" rel="noopener"><img src="shots/${file}-${cn?'zh':'en'}.webp" width="${w}" height="${h}" alt="${t(caption)}" loading="lazy" decoding="async" onerror="this.closest('.shots').hidden=true"></a>
+              <p>${t(caption)}</p>
+            </div>`).join('')
     dialog.style.setProperty('--accent',palette[0])
     dialog.innerHTML=`
       <div class="bar">
@@ -98,9 +130,17 @@ export function createReader(input,dialog,projects){
           <img class="still" src="${projects[i].querySelector('img').src}" width="1024" height="508" alt="${name(i)}">
           <div class="brief">
             <h3>${t(title)}</h3>
-            <div><p>${t(intro)}</p><div class="palette">${palette.map(c=>'<span style="--swatch:'+c+'">'+c+'</span>').join('')}</div></div>
+            <div><p>${t(intro)}</p>
+              <p class="stack">${stack}</p>
+              <a class="repo" href="https://github.com/chrisudf/${repo}" target="_blank" rel="noopener">${cn?'GitHub 上的源码':'Source on GitHub'} ↗</a>
+              <div class="palette">${palette.map(c=>'<span style="--swatch:'+c+'">'+c+'</span>').join('')}</div></div>
           </div>
         </div>
+        <section class="shots">
+          <div class="shots-head"><b>${cn?'真实截图':'Screenshots'}</b><span>${t(source)}${cn?'':' The interface is in Chinese; labels were translated for this page.'}</span></div>
+          <div class="frames${row?' row':''}${row&&span>1.2?' mixed':''}" style="grid-template-columns:${columns};--span:${span.toFixed(3)}">${frames}
+          </div>
+        </section>
         <section class="story">
           <figure>${study(i)}
             <figcaption><b>${t(heading)}</b><span>${t(note)}</span></figcaption>
