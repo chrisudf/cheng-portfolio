@@ -24,4 +24,4 @@ jobs:
       - name: dist and offline match the sources
         run: |
           git status --porcelain dist offline
-          git diff --exit-code --stat dist offline
+          test -z "$(git status --porcelain dist offline)"

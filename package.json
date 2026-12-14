@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node build.mjs && node offline.mjs",
     "size": "node size.mjs",
-    "covers": "node art/covers.mjs && python art/covers.py"
+    "covers": "node art/covers.mjs && python3 art/covers.py"
   },
   "devDependencies": {
     "esbuild": "0.28.2"
