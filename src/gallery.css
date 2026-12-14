@@ -10,6 +10,7 @@ html:has(dialog[open]) .gallery{opacity:0}
 .gallery .heading h2{position:absolute;clip-path:inset(100%);width:1px}
 .deck{pointer-events:none;left:4.5%}.meter{pointer-events:auto}
 
+.gallery{user-select:none;cursor:grab}.gallery:active{cursor:grabbing}
 .gallery .projects{display:block}
 .gallery .project{position:absolute;user-select:none;top:42%;translate:-50% -50%;text-align:center;transition:none;padding:0}
 .gallery .cover{opacity:0;clip-path:none;pointer-events:none}

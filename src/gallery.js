@@ -177,25 +177,30 @@ window.mountGallery=async (gl,input,texture,ready)=>{
       tiles[selected].focus({preventScroll:true})
     }
   })
-  let start
+  // Touch swipes and mouse drags share one path. A drag swallows the click that
+  // ends it, so letting go over a cover does not open it.
+  let start,dragged
   const cancel=()=>{start=null;input.drag=0}
-  work.addEventListener('touchstart',e=>{
-    cancel()
-    if(e.touches.length===1&&inView())start=e.touches[0]
-  },{passive:true})
-  work.addEventListener('touchmove',e=>{
+  const begin=p=>{cancel();dragged=false;if(inView())start=p}
+  const move=p=>{
     if(!start)return
-    const dx=start.clientX-e.touches[0].clientX
+    const dx=start.clientX-p.clientX
+    if(Math.abs(dx)>6)dragged=true
     input.drag=Math.max(-1,Math.min(1,dx/(innerWidth*.68)))
-  },{passive:true})
-  work.addEventListener('touchcancel',cancel)
-  work.addEventListener('touchend',e=>{
-    if(!start||!inView())return cancel()
-    const dx=start.clientX-e.changedTouches[0].clientX
-    if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(start.clientY-e.changedTouches[0].clientY))
-      step(Math.sign(dx))
+  }
+  const end=p=>{
+    const dx=start&&inView()&&start.clientX-p.clientX
+    if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(start.clientY-p.clientY))step(Math.sign(dx))
     cancel()
-  },{passive:true})
+  }
+  work.addEventListener('touchstart',e=>e.touches.length>1?cancel():begin(e.touches[0]),{passive:true})
+  work.addEventListener('touchmove',e=>move(e.touches[0]),{passive:true})
+  work.addEventListener('touchcancel',cancel)
+  work.addEventListener('touchend',e=>end(e.changedTouches[0]),{passive:true})
+  work.addEventListener('mousedown',e=>e.button||begin(e))
+  addEventListener('mousemove',e=>e.buttons&1?move(e):start&&cancel())
+  addEventListener('mouseup',e=>start&&end(e))
+  work.addEventListener('click',e=>{if(dragged){dragged=false;e.preventDefault();e.stopPropagation()}},true)
   gl.canvas.addEventListener('webglcontextlost',()=>{
     grid=true;mode()
   })
