@@ -9,11 +9,19 @@ window.mountGallery=async (gl,input,texture,ready)=>{
   const counter=deck.querySelector('#counter')
   await Promise.all(images.map(img=>{img.loading='eager';return img.decode()}))
   if(gl.isContextLost())return
-  const w=images[0].naturalWidth,h=images[0].naturalHeight
-  if(images.some(img=>img.naturalWidth!==w||img.naturalHeight!==h)||h*3>gl.getParameter(gl.MAX_TEXTURE_SIZE))throw Error()
+  // Stack the covers in a power-of-two atlas so WebGL 1 can mipmap it. The side
+  // panels are drawn much smaller than the images and sparkle without mipmaps.
+  // 2048 is within MAX_TEXTURE_SIZE on every WebGL device in use (4096+ in practice).
+  const W=1024,H=2048
+  const atlas=document.createElement('canvas')
+  atlas.width=W;atlas.height=H
+  const ctx=atlas.getContext('2d')
+  images.forEach((img,i)=>ctx.drawImage(img,0,i*H/3,W,H/3))
   gl.activeTexture(gl.TEXTURE2)
-  texture(gl.createTexture(),w,h*3)
-  images.forEach((img,i)=>gl.texSubImage2D(gl.TEXTURE_2D,0,0,h*i,gl.RGBA,gl.UNSIGNED_BYTE,img))
+  texture(gl.createTexture(),W,H)
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas)
+  gl.generateMipmap(gl.TEXTURE_2D)
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
   gl.activeTexture(gl.TEXTURE1)
   let selected=0,grid=!!input.list
   const sections=[...space.querySelectorAll('section')]

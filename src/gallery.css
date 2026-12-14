@@ -59,7 +59,8 @@ html:has(dialog[open]) .gallery{opacity:0}
   .gallery .category{top:calc(100% + 5svh + 1.65rem)}
 }
 .rooms .split{background:transparent}
-.rooms .profile{padding-right:45%;text-shadow:0 2px 16px black}
+.rooms .profile{text-shadow:0 2px 16px black}
+.rooms .profile p{max-width:min(27em,55%)}
 .rooms #about{background:linear-gradient(90deg,#020609ed,#02080ab0 38%,transparent 62%)}
 .rooms .address{position:relative;padding-bottom:12svh;text-shadow:0 3px 18px #000}
 .rooms #contact{background:radial-gradient(ellipse at 50% 47%,#01081785,transparent 53%)}
