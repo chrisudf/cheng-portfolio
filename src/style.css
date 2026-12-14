@@ -17,7 +17,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .wrap{width:min(86%,1550px);margin:auto}
 .defs{position:absolute;width:0;height:0}
 .icon{display:block;width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:2;flex:none}
-header,nav,.controls,.brand,#lang,#sound,#theme,.rail,.location,.heading,h2,.view,.email,#copy,footer{display:flex;align-items:center}
+header,nav,.controls,.brand,#lang,#theme,.rail,.location,.heading,h2,.view,.email,#copy,footer{display:flex;align-items:center}
 header,.heading,footer{justify-content:space-between}
 header,.rail,.location,.category,footer,.controls,.reach,#copy{text-transform:uppercase;font:700 .875rem/1.25 var(--mono);letter-spacing:.035em}
 
@@ -34,18 +34,8 @@ nav a:before{content:"";position:absolute;top:calc(50% - 3px);left:-15px;width:6
 nav a:is(:hover,[aria-current]):before{opacity:1}
 .controls{gap:22px;font-weight:500}
 #lang{gap:8px;border-left:1px solid #fff5;padding-left:22px;height:20px}
-#sound{text-transform:uppercase}
-.wave{color:var(--accent)}
 #lang b{font-weight:400}
 html[lang=en] #lang span:last-child,html[lang=zh-CN] #lang span:first-child{opacity:.55}
-#sound{gap:10px}
-.wave{height:22px;display:flex;gap:2px;align-items:center}
-.wave i{width:2px;height:22%;background:currentColor}
-.wave i:nth-child(even){height:55%;--delay:-.4s}
-.wave i:nth-child(3){height:96%;--delay:-.2s}
-.wave i:nth-child(5){height:75%;--delay:-.6s}
-#sound[aria-pressed=true] i{animation:sound .65s var(--delay,0s) infinite alternate}
-@keyframes sound{to{transform:scaleY(.3)}}
 #menu{display:none}
 
 .world,.world:after,picture,picture img,canvas,.title,.arc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -133,9 +123,8 @@ dialog img{max-width:100%;height:auto}
   nav{font-size:.8125rem}.category{font-size:.8125rem}
   .location span,.location time{display:none}
 }
-@media(max-width:920px){#sound span:last-child{position:absolute;clip-path:inset(100%);width:1px;overflow:hidden}}
 @media(max-width:740px){
-  header.wrap{height:74px}.controls{gap:14px}#sound{gap:0}
+  header.wrap{height:74px}.controls{gap:14px}
   #lang{gap:5px;padding-left:13px}#menu{display:block;padding:10px 0 10px 2px}
   nav{display:none;background:#020c12f5;border:1px solid #fff3;color:white;left:0;top:100%;width:100%;transform:none;padding:8px;gap:5px;justify-content:space-around}
   nav a:before{left:-10px;width:4px;height:4px}

@@ -6,8 +6,10 @@ let chinese = navigator.language.startsWith('zh')
 const theme=$('#theme')
 let red=false
 try{red=localStorage.chengTheme==='red'}catch{}
+const themeColor=$('meta[name=theme-color]')
 function applyTheme(){
   document.documentElement.classList.toggle('red',red)
+  themeColor.content=red?'#0e0507':'#03090c'
   theme.setAttribute('aria-pressed',red)
 }
 applyTheme()
@@ -20,8 +22,6 @@ theme.onclick=()=>{
   }
   try{localStorage.chengTheme=red?'red':'teal'}catch{}
 }
-let audio
-let enabled = false
 let reader
 function prepareReader(){
   return reader ??= import('./detail.js').then(m=>m.createReader(input,dialog,projects)).catch(()=>{
@@ -56,33 +56,8 @@ document.addEventListener('keydown',e => {
     $('#menu').focus()
   }
 })
-function soundLabel(){
-  $('#sound span:last-child').textContent = chinese ? (enabled?'音效开':'音效关') : (enabled?'Sound on':'Sound off')
-  $('#sound').setAttribute('aria-pressed',enabled)
-}
-function tone(frequency){
-  const osc = audio.createOscillator()
-  const volume = audio.createGain()
-  const t = audio.currentTime
-  osc.type = 'triangle'
-  osc.frequency.setValueAtTime(frequency,t)
-  osc.frequency.exponentialRampToValueAtTime(frequency*1.6,t+.065)
-  volume.gain.setValueAtTime(.0001,t)
-  volume.gain.exponentialRampToValueAtTime(.085,t+.006)
-  volume.gain.exponentialRampToValueAtTime(.0001,t+.13)
-  osc.connect(volume).connect(audio.destination)
-  osc.start()
-  osc.stop(t+.14)
-}
-$('#sound').onclick = () => {
-  audio ??= new AudioContext()
-  audio.resume()
-  enabled = !enabled
-  soundLabel()
-}
 document.addEventListener('click',e=>{
   if (!e.target.closest('#menu')) menu(false)
-  if (enabled && e.target.closest('button,a')) tone(e.target.closest('a') ? 370 : 550)
 })
 function translate(){
   document.documentElement.lang = chinese ? 'zh-CN':'en'
@@ -97,7 +72,6 @@ function translate(){
     el.title = chinese ? cn : en
     el.setAttribute('aria-label',el.title)
   }
-  soundLabel()
 }
 $('#lang').onclick = () => { chinese = !chinese; translate() }
 translate()
@@ -181,7 +155,6 @@ function hold(on){
     input.hit = performance.now()
     crossing = setTimeout(enterWork,input.duration)
     input.origin = [input.x,input.y]
-    if (enabled) tone(110)
   }
 }
 function rest(){

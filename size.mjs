@@ -34,7 +34,7 @@ const report = {
 }
 console.log('Bytes (text compressed separately, images unchanged)')
 console.table(report)
-if (report.code.gzip > 12*1024 || report['after loading WebGL'].gzip > 19*1024 || report['through gallery'].gzip > 21*1024 || report['all code'].gzip > 27*1024 || report['all files'].raw > 375*1024) {
+if (report.code.gzip > 12*1024 || report['after loading WebGL'].gzip > 18*1024 || report['through gallery'].gzip > 20*1024 || report['all code'].gzip > 26*1024 || report['all files'].raw > 375*1024) {
   console.error('Size budget exceeded')
   process.exitCode = 1
 }

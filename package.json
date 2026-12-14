@@ -1,0 +1,14 @@
+{
+  "name": "cheng-portfolio",
+  "private": true,
+  "type": "module",
+  "description": "Build tools for the Cheng.Q portfolio. The site in dist/ has no runtime dependencies.",
+  "scripts": {
+    "build": "node build.mjs && node offline.mjs",
+    "size": "node size.mjs",
+    "covers": "node art/covers.mjs && python3 art/covers.py"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
