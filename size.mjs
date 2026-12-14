@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { gzipSync, brotliCompressSync } from 'node:zlib'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -40,6 +40,12 @@ for (const name of readdirSync(join(dist, 'shots'))) {
   if (!lang) throw Error('Unexpected file in dist/shots: ' + name)
   shots[lang] += readFileSync(join(dist, 'shots', name)).length
 }
+// Every shot named in the project reader must exist in both languages.
+const named = [...readFileSync(new URL('./src/detail.js', import.meta.url), 'utf8').matchAll(/\['([a-z-]+)',\d+,/g)].map(m => m[1])
+for (const name of named) for (const lang of ['en', 'zh']) {
+  try { statSync(join(dist, 'shots', `${name}-${lang}.webp`)) } catch { throw Error(`Missing screenshot dist/shots/${name}-${lang}.webp`) }
+}
+if (!named.length) throw Error('No screenshots found in src/detail.js')
 console.log('Bytes (text compressed separately, images unchanged)')
 console.table(report)
 console.log('Screenshots per language (raw bytes):', shots)

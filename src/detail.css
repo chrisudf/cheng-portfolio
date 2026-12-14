@@ -43,6 +43,8 @@ figcaption b{display:block;margin-bottom:1.5em;color:var(--accent)}
 .next span{margin-bottom:1.5em;color:white;-webkit-text-stroke:0}
 @keyframes reveal{from{opacity:0;transform:translateY(12px)}}
 @media(max-width:640px){
+  /* Stacked shots fill the narrow column instead of keeping their desktop proportions. */
+  .frames:not(.row) .shot{max-width:none!important}
   /* A landscape and a portrait shot side by side leave the portrait one too narrow. */
   .frames.mixed{grid-template-columns:1fr!important;max-width:none}
   .frames.mixed .shot:last-child{max-width:72%}

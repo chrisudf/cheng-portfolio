@@ -1,6 +1,7 @@
 // Each story: title, intro, study heading, study note, palette, stack, repository,
-// screenshots. Screenshots live in shots/<name>-<en|zh>.webp; width and height are
-// the English file's, and their ratio sets each column so a row shares one height.
+// screenshots. Screenshots live in shots/<name>-<en|zh>.webp; a shot is [name, width,
+// height, caption], with height as [en, zh] when the two files differ. The ratio sets
+// each column so a row shares one height.
 const stories=[
   [
     ['Your watchlist, with context','带着上下文的自选股'],
@@ -29,7 +30,7 @@ const stories=[
     'watchlist-scanner',
     [false,
       ['scan-table',1400,629,['The overview table, sorted by what can be acted on','概览表，按能不能动手排序']],
-      ['scan-card',1000,567,['One stock’s signal, with a suggested put to sell','单只股票的信号，附一张建议卖出的看跌期权']]],
+      ['scan-card',1000,[567,517],['One stock’s signal, with a suggested put to sell','单只股票的信号，附一张建议卖出的看跌期权']]],
     ['Captured from the report for the 14 Dec 2026 close, watchlist only.','截自 2026-12-14 收盘的报告，只含自选股。']
   ],
   [
@@ -44,7 +45,7 @@ const stories=[
     'price-cart-extension',
     [true,
       ['cart-overlay',1000,818,['The overlay on a product page: the same item at both stores','商品页浮层：同一件商品在两家的价格']],
-      ['cart-list',600,981,['The price list: target prices, a paused item and a match at both stores','比价清单：目标价、暂停的条目，以及两家都到价的商品']]],
+      ['cart-list',600,[981,951],['The price list: target prices, a paused item and a match at both stores','比价清单：目标价、暂停的条目，以及两家都到价的商品']]],
     ['The extension’s real code running on saved product data. The product page behind the overlay is a placeholder.','插件的真实代码，跑在保存下来的商品数据上；浮层后面的商品页是占位图。']
   ]
 ]
@@ -104,16 +105,17 @@ export function createReader(input,dialog,projects){
     const cn=document.documentElement.lang==='zh-CN'
     const t=pair=>pair[+cn]
     // A row shares one height, so each column gets its image's aspect ratio in fr.
-    const ratio=([,w,h])=>w/h
+    const size=([,w,h])=>[w,Array.isArray(h)?h[+cn]:h]
+    const ratio=s=>{const [w,h]=size(s);return w/h}
     const columns=row?shots.map(s=>ratio(s).toFixed(3)+'fr').join(' '):'1fr'
     const span=row?shots.reduce((sum,s)=>sum+ratio(s),0):Math.max(...shots.map(ratio))
     // Stacked shots keep their relative pixel widths, so their text comes out the same size.
     const widest=Math.max(...shots.map(([,w])=>w))
-    const frames=shots.map(([file,w,h,caption])=>`
+    const frames=shots.map(s=>{const [file,,,caption]=s,[w,h]=size(s);return`
             <div class="shot"${row?'':` style="max-width:${(100*w/widest).toFixed(1)}%"`}>
-              <a href="shots/${file}-${cn?'zh':'en'}.webp" target="_blank" rel="noopener"><img src="shots/${file}-${cn?'zh':'en'}.webp" width="${w}" height="${h}" alt="${t(caption)}" loading="lazy" decoding="async" onerror="this.closest('.shots').hidden=true"></a>
+              <a href="shots/${file}-${cn?'zh':'en'}.webp" target="_blank" rel="noopener"><img src="shots/${file}-${cn?'zh':'en'}.webp" width="${w}" height="${h}" alt="${cn?'查看原图':'Open full-size screenshot'}" loading="lazy" decoding="async" onerror="this.closest('.shots').hidden=true"></a>
               <p>${t(caption)}</p>
-            </div>`).join('')
+            </div>`}).join('')
     dialog.style.setProperty('--accent',palette[0])
     dialog.innerHTML=`
       <div class="bar">
@@ -138,7 +140,7 @@ export function createReader(input,dialog,projects){
         </div>
         <section class="shots">
           <div class="shots-head"><b>${cn?'真实截图':'Screenshots'}</b><span>${t(source)}${cn?'':' The interface is in Chinese; labels were translated for this page.'}</span></div>
-          <div class="frames${row?' row':''}${row&&span>1.2?' mixed':''}" style="grid-template-columns:${columns};--span:${span.toFixed(3)}">${frames}
+          <div class="frames${row?' row':''}${row&&shots.some(s=>ratio(s)>1)&&shots.some(s=>ratio(s)<1)?' mixed':''}" style="grid-template-columns:${columns};--span:${span.toFixed(3)}">${frames}
           </div>
         </section>
         <section class="story">
