@@ -2,15 +2,15 @@
 // Group [row, ...shots], shot [stem, width, height or [en, zh], caption].
 const stories=[
   {
-    title:['Your watchlist, beyond the price.','股价之外，还要看什么？'],
-    intro:['A price change tells me very little on its own. I built TickerWing to see how close a stock is to my valuation range, which risk flags are on and what the company just filed. A tap opens the chart and the filings behind the numbers.',
-      '光看涨跌幅，我很难判断哪只股票值得细看。我做了 TickerWing，把现价、我设定的估值区间和风险提示放在同一行。点开一只股票，就能对照走势图，查到公司最近提交的公告。'],
+    title:['Prices, valuation and filings in one watchlist','集中查看行情、估值与公告'],
+    intro:['TickerWing is a mobile app for following a stock watchlist. Each row shows the current price, its position relative to a chosen valuation range and any active risk flags. The detail page adds a price chart and recent company filings.',
+      'TickerWing 是一款自选股跟踪应用。列表中的每一行显示现价、相对于设定估值区间的位置，以及当前的风险提示。详情页提供价格走势和公司近期公告。'],
     decisions:[
-      ['Two clocks, one screen','两种更新频率，一张自选列表'],
-      ['Quotes change throughout the day. Risk flags come from the last scan. I show both timestamps so a fresh price never makes an older assessment look live.',
-       '股价随成交更新，风险提示却来自上一次扫描。我把两个更新时间分别标出来，避免让人误以为刚跳动的行情也更新了风险判断。'],
-      ['If the WebSocket drops during trading, the app checks prices every 15 seconds. It pauses both the stream and the fallback when it moves to the background.',
-       '交易时段如果 WebSocket 断开，应用就改为每 15 秒请求一次报价。切到后台时，推送连接和轮询都会暂停。']
+      ['Separating live and scanned data','区分实时数据与扫描数据'],
+      ['Quotes update throughout the day, while risk flags come from the most recent scan. The interface shows both timestamps so that the two are not confused.',
+       '行情随成交更新，风险提示则来自最近一次扫描。界面分别标注两者的更新时间，避免混淆。'],
+      ['If the WebSocket disconnects during trading, the app falls back to polling every 15 seconds. Both the stream and the polling pause when the app is in the background.',
+       '交易时段内如 WebSocket 断开，应用会改为每 15 秒轮询一次报价。应用进入后台后，推送连接与轮询均会暂停。']
     ],
     flow:[['Quotes + scans','FastAPI','WebSocket / HTTP','React Native'],['行情与扫描结果','FastAPI','WebSocket / HTTP','移动端自选列表']],
     stack:'React Native · Expo · TypeScript · FastAPI · WebSocket · Firebase',
@@ -22,15 +22,15 @@ const stories=[
     source:['Expo web build with market data from 14 Dec 2026.','截自 Expo 网页版，使用 2026 年 12 月 14 日的收盘数据。']
   },
   {
-    title:['Two supermarkets. One shopping list.','两家超市，一张清单。'],
-    intro:['I used to switch tabs to check if a special was really cheaper. Price Cart puts both prices on the product page. I can save an item, set a target and get an alert when the price drops.',
-      '看到超市特价，我总要切到另一家网站，确认到底哪边划算。现在打开商品页就能看到两家的价格，还能把商品加入清单，设好目标价，到价时收到提醒。'],
+    title:['Price alerts across two supermarkets (more to come)','两家超市的到价提醒（更多超市陆续加入）'],
+    intro:['Price Cart is a Chrome extension that shows Coles and Woolworths prices side by side on the product page. Items can be saved to a list with a target price, and an alert is sent when the target is reached.',
+      'Price Cart 是一款 Chrome 插件，在商品页并列显示 Coles 与 Woolworths 的价格。商品可加入清单并设置目标价，到价时发送提醒。'],
     decisions:[
-      ['What does one actually cost?','买几件，才能拿到这个单价？'],
-      ['I match products by barcode and keep the purchase condition next to the price. In this example, Woolworths charges $3.50 each only if you buy two. A single bottle costs $5.50.',
-       '我用条形码匹配同款商品，把优惠条件和折算后的单价放在一起。以图里的椰子水为例，Woolworths 要买两瓶才是每瓶 $3.50，只买一瓶是 $5.50。'],
-      ['Coles prices come from pages you visit. The extension checks tracked Woolworths items daily and shows when each price was seen. Your list stays in the browser.',
-       'Coles 的价格来自你浏览过的商品页，Woolworths 清单里的商品每天检查一次。插件会标明每个价格的采集时间，清单保存在本地浏览器里。']
+      ['Comparing on a like-for-like basis','统一比价口径'],
+      ['Products are matched by barcode, and any purchase condition is shown next to the unit price. In the example, Woolworths charges $3.50 each when buying two, and $5.50 for a single bottle.',
+       '插件通过条形码匹配同款商品，并在折算单价旁标注优惠条件。以示例中的椰子水为例，Woolworths 购买两瓶时每瓶 $3.50，单瓶售价为 $5.50。'],
+      ['Coles prices are collected from the pages a user visits, and tracked Woolworths items are checked daily. Each price shows when it was recorded, and the list is stored locally in the browser.',
+       'Coles 价格取自用户浏览过的商品页，清单中的 Woolworths 商品每日检查一次。每个价格均标注采集时间，清单保存在本地浏览器中。']
     ],
     flow:[['Product page','Barcode match','Unit price','List + alerts'],['商品页','条形码匹配','折算单价','清单与提醒']],
     stack:'JavaScript · Chrome Manifest V3 · Shadow DOM · Resend',
@@ -43,15 +43,15 @@ const stories=[
     source:['Extension running on saved sample data. The product page and mail window are mockups.','插件使用保存的样例数据运行，商品页背景和邮件外框为示意。']
   },
   {
-    title:['Two scans. One clear picture.','一天两次扫描，先看重要变化。'],
-    intro:['US markets trade through the night in Brisbane. I built a Python scanner that emails me a short update after the open and a ranked report before the close. Between scans it checks SEC filings every 15 minutes.',
-      '在布里斯班，美股交易时段横跨深夜。我写了一个 Python 扫描器，开盘后发一封异动速报，收盘前再把自选股按优先级整理成邮件。两次扫描之间，它每 15 分钟检查一次 SEC 公告。'],
+    title:['Scheduled market scans and reports','定时市场扫描与报告'],
+    intro:['Watchlist Scanner is a Python service that monitors a US stock watchlist from Brisbane. It emails a short update after the open and a ranked report before the close, and checks SEC filings every 15 minutes between scans.',
+      'Watchlist Scanner 是一个 Python 服务，用于在布里斯班跟踪美股自选股。它在开盘后发送异动速报，收盘前发送按优先级排序的报告，并在两次扫描之间每 15 分钟检查一次 SEC 公告。'],
     decisions:[
-      ['When is a missing report a bug?','没收到邮件，是休市还是漏跑？'],
-      ['New York changes its clocks twice a year. Brisbane doesn’t. I schedule retries in Brisbane time and check the New York trading window before each run.',
-       '纽约每年要调两次时钟，布里斯班全年不变。我在本地安排多个执行和重试时间，每次先按纽约时间核对交易窗口。'],
-      ['A separate check compares generated reports with the exchange calendar. It expects two on a full day, one on a half-day and none on a holiday.',
-       '我另做了一道检查，按交易日历核对报告数量。正常交易日两份，半日市一份，休市零份。这样能发现漏跑，也不会在节假日误报。']
+      ['Scheduling across time zones','跨时区调度与漏跑检查'],
+      ['New York observes daylight saving time and Brisbane does not. Runs and retries are scheduled in Brisbane time, and each one first checks the New York trading window.',
+       '纽约实行夏令时，布里斯班则不实行。任务与重试按布里斯班时间安排，每次执行前先核对纽约的交易窗口。'],
+      ['A separate check compares the reports generated with the exchange calendar: two on a full trading day, one on a half-day and none on a holiday.',
+       '另有一项检查按交易日历核对报告数量：完整交易日两份，半日市一份，休市日零份，以便发现漏跑并避免节假日误报。']
     ],
     flow:[['Quotes + filings','Python / pandas','Ranked signals','Email report'],['行情与公告','Python / pandas','信号分级','邮件简报']],
     stack:'Python · pandas · yfinance · SEC EDGAR · cron · Resend',
@@ -59,20 +59,20 @@ const stories=[
     facts:[['2',['Reports per full trading day','完整交易日的简报数']],['15 min',['Between SEC filing checks','SEC 公告检查间隔']]],
     groups:[[false,
       ['scan-table',1400,629,['Watchlist overview ranked by priority','按优先级排序的自选股概览']],
-      ['scan-card',1000,[567,517],['A closer look at the checks behind one signal','展开单只标的，查看信号依据']],
+      ['scan-card',1000,[567,517],['The checks behind a single signal','单只标的的信号依据']],
       ['scan-pe',1400,715,['Historical P/E percentiles and forward estimates from the companion SEC backend','配套 SEC 后端展示的历史市盈率分位与未来预期']]]],
     source:['Watchlist only, 14 Dec 2026.','2026 年 12 月 14 日的报告，仅展示自选股。']
   },
   {
-    title:['From a mesh to a city at night.','从一组网格到一座夜城。'],
-    intro:['I wanted moving between projects to feel like walking through a gallery. I built the gate, floating panels and skyline in one WebGL scene. Hold down the entrance control to fly through, or go straight to the work with the navigation.',
-      '我想让浏览作品的过程像走进一座展厅。于是我用原生 WebGL 把闸门、悬浮展板和城市天际线放在同一个场景里。长按可以穿过闸门，也能从导航直接进入展厅。'],
+    title:['A portfolio rendered in WebGL','以 WebGL 实现的作品集'],
+    intro:['Blackwall is the interactive scene behind this site. The entrance, project panels and skyline share one native WebGL scene. Visitors can hold the entrance control to move through it, or use the navigation to go directly to a section.',
+      'Blackwall 是本站的交互场景。入口、项目展板与城市天际线位于同一个原生 WebGL 场景中。访客可长按入口按钮进入，也可通过导航直接前往各个区域。'],
     decisions:[
-      ['Where can I spend fewer pixels?','哪些地方可以少画一些像素？'],
-      ['The wet pavement only needs a soft reflection. I render a mirrored view at 45% of the scene’s width and height, then distort it with noise to suggest water between the tiles.',
-       '湿地砖上的倒影本来就模糊。我把镜像画面的宽高各缩到主画面的 45%，再用噪声扰动采样位置，模拟砖缝里的积水。'],
-      ['All four covers share a texture. I animate the centre panel in the shader, so the effect also appears in its reflection. When you open a project, the camera stops and the browser takes over the text and images.',
-       '四块展板共用一张纹理图集。居中封面的动效由着色器绘制，地面倒影也跟着变化。打开详情后，相机停下，正文和图片交给浏览器排版。']
+      ['Reducing rendering cost','控制渲染开销'],
+      ['The ground reflection does not need full resolution. The mirrored view is rendered at 45% of the scene’s width and height, then distorted with noise to suggest a wet surface.',
+       '地面倒影无需全分辨率渲染。镜像画面的宽高均为主画面的 45%，再以噪声扰动采样位置，模拟湿润地面。'],
+      ['The four covers share one texture atlas. Animation on the centre panel runs in the shader, so it also appears in the reflection. When a project opens, the camera stops and text and images are laid out by the browser.',
+       '四张封面共用一张纹理图集。居中展板的动效由着色器绘制，因此同步出现在倒影中。打开项目详情后相机停止，正文与图片由浏览器排版。']
     ],
     flow:[['Scene geometry','GLSL shaders','Mirror pass','Final frame'],['场景几何','GLSL 着色器','镜像渲染','画面合成']],
     stack:'WebGL · GLSL · JavaScript · CSS',
