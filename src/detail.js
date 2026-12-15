@@ -184,7 +184,7 @@ export function createReader(input,dialog,projects){
           ${link}
         </section>
         <section class="story">
-          <button class="next"><span>${cn?'下一个作品':'Next project'} ↗</span>${name((i+1)%3)}</button>
+          <button class="next"><span>${cn?'下一个作品':'Next project'} ↗</span>${name((i+1)%projects.length)}</button>
         </section>
       </article>`
     const article=dialog.querySelector('article')
