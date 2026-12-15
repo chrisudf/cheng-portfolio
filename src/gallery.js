@@ -1,13 +1,25 @@
-// This module is loaded after the first frame. The three images share one texture.
+// This module is loaded after the first frame. The four posters share one texture.
 window.mountGallery=async (gl,input,texture,ready)=>{
   const {work,space,projects:tiles,dialog}=input
   const images=tiles.map(button=>button.querySelector('img'))
+  const mesh=work.querySelector('.mesh')
+  const count=tiles.length
   const views=[...work.querySelectorAll('.view button')]
   const view=views[0]
   const deck=work.querySelector('.deck')
   const tracks=deck.querySelector('.tracks')
   const counter=deck.querySelector('#counter')
-  await Promise.all(images.map(img=>{img.loading='eager';return img.decode()}))
+  // A language change can replace a poster while the first set is decoding.
+  const assets=[...images,mesh]
+  assets.forEach(img=>img.loading='eager')
+  async function decode(img){
+    const url=img.src
+    try{await img.decode()}catch(error){
+      if(url!==img.src)return decode(img)
+      throw error
+    }
+  }
+  await Promise.all(assets.map(decode))
   if(gl.isContextLost())return
   // Stack the covers in a power-of-two atlas so WebGL 1 can mipmap it. The side
   // panels are drawn much smaller than the images and sparkle without mipmaps.
@@ -16,13 +28,25 @@ window.mountGallery=async (gl,input,texture,ready)=>{
   const atlas=document.createElement('canvas')
   atlas.width=W;atlas.height=H
   const ctx=atlas.getContext('2d')
-  images.forEach((img,i)=>ctx.drawImage(img,0,i*H/3,W,H/3))
+  // The second Blackwall pass uses clamp-to-edge for its non-power-of-two size.
+  gl.activeTexture(gl.TEXTURE4)
+  texture(gl.createTexture(),mesh.naturalWidth,mesh.naturalHeight)
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,mesh)
+  const covers=gl.createTexture()
   gl.activeTexture(gl.TEXTURE2)
-  texture(gl.createTexture(),W,H)
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas)
-  gl.generateMipmap(gl.TEXTURE_2D)
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
-  gl.activeTexture(gl.TEXTURE1)
+  texture(covers,W,H)
+  function upload(){
+    if(gl.isContextLost()||images.some(img=>!img.complete||!img.naturalWidth))return
+    images.forEach((img,i)=>ctx.drawImage(img,0,i*H/count,W,H/count))
+    gl.activeTexture(gl.TEXTURE2)
+    gl.bindTexture(gl.TEXTURE_2D,covers)
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas)
+    gl.generateMipmap(gl.TEXTURE_2D)
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+    gl.activeTexture(gl.TEXTURE1)
+  }
+  upload()
+  images.forEach(img=>img.onload=upload)
   let selected=0,grid=!!input.list
   const sections=[...space.querySelectorAll('section')]
   let flight=0,leaving=false
@@ -87,12 +111,13 @@ window.mountGallery=async (gl,input,texture,ready)=>{
   })
   function change(i){
     // The camera has a continuous target. Only the visible labels wrap.
-    input.turn=(input.turn||0)+(i-selected+4)%3-1
+    const delta=i-selected
+    input.turn=(input.turn||0)+(Math.abs(delta)>count/2?delta-Math.sign(delta)*count:delta)
     selected=input.index=i
     counter.textContent='0'+(i+1)
     tiles.forEach((tile,j)=>{
-      const side=(j-i+3)%3
-      tile.dataset.place=['front','right','left'][side]
+      const side=(j-i+count)%count
+      tile.dataset.place=['front','right','back','left'][side]
       tabs[j].setAttribute('aria-pressed',i===j)
     })
     if(tiles.includes(document.activeElement))tiles[i].focus({preventScroll:true})
@@ -111,18 +136,19 @@ window.mountGallery=async (gl,input,texture,ready)=>{
     input.sync()
   }
   input.flat=()=>{grid=true;mode()}
-  view.onclick=()=>{grid=false;mode()}
+  view.onclick=()=>{grid=false;mode();work.scrollIntoView({behavior:'instant'})}
   input.select=change
   change(input.index||0)
   input.motion.addEventListener('change',mode)
   mode()
   ready()
   // Once the grid collapses into a stage, re-align any deep link.
-  document.querySelector("section:target")?.scrollIntoView({behavior:"instant"})
+  const target=location.hash.startsWith('#work/')?work:document.querySelector('section:target')
+  target?.scrollIntoView({behavior:'instant'})
 
   const inView=()=>!input.list&&!dialog.open&&Math.abs(work.offsetTop-scrollY)<3
   let previous=0,switched=false,accum=0,direction=0
-  const step=dir=>change((selected+dir+3)%3)
+  const step=dir=>change((selected+dir+count)%count)
   for(const [i,button] of deck.querySelectorAll('.help button').entries())button.onclick=()=>step(i?1:-1)
   // Ignore decaying inertia, but accept a new impulse before the tail ends.
   let lastDelta=0,changedAt=0,horizontal

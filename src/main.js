@@ -5,7 +5,10 @@ const projects = $$('.project')
 let chinese = navigator.language.startsWith('zh')
 const theme=$('#theme')
 let red=false
-try{red=localStorage.chengTheme==='red'}catch{}
+try{
+  red=localStorage.chengTheme==='red'
+  if(localStorage.chengLang)chinese=localStorage.chengLang==='zh'
+}catch{}
 const themeColor=$('meta[name=theme-color]')
 function applyTheme(){
   document.documentElement.classList.toggle('red',red)
@@ -43,6 +46,7 @@ views.forEach((button,i) => button.onclick = () => {
   input.list=true
   input.flat?.()
   $('.projects').classList.toggle('rows',i===1)
+  work.scrollIntoView({behavior:'instant'})
   views.forEach(item => item.setAttribute('aria-pressed',item===button))
 })
 function menu(open){
@@ -61,11 +65,17 @@ document.addEventListener('click',e=>{
 })
 function translate(){
   document.documentElement.lang = chinese ? 'zh-CN':'en'
+  $$('[data-zh]').forEach(img=>{
+    img.dataset.en ??= img.src
+    const src=chinese?img.dataset.zh:img.dataset.en
+    if(img.src!==src)img.src=src
+  })
   $$('[data-cn]').forEach(el => {
     el.dataset.en ??= el.textContent
     el.textContent = chinese ? el.dataset.cn : el.dataset.en
   })
   for (const [el,en,cn] of [
+    [$('.help button'),'Previous project','上一个项目'],[$('.help button:last-child'),'Next project','下一个项目'],
     [theme,'Red / Teal','红色 / 蓝绿色'],[views[0],'Grid','网格视图'],[views[1],'List','列表视图'],
     [$('#menu'),'Menu','菜单'],[$('#copy'),'Copy email','复制邮箱'],[$('#lang'),'切换为中文','Switch to English']
   ]) {
@@ -73,7 +83,11 @@ function translate(){
     el.setAttribute('aria-label',el.title)
   }
 }
-$('#lang').onclick = () => { chinese = !chinese; translate() }
+$('#lang').onclick = () => {
+  chinese = !chinese
+  translate()
+  try{localStorage.chengLang=chinese?'zh':'en'}catch{}
+}
 translate()
 let reset
 $('#copy').onclick = async () => {
@@ -82,6 +96,10 @@ $('#copy').onclick = async () => {
   clearTimeout(reset)
   try {
     await navigator.clipboard.writeText(email.textContent)
+    const box=email.getBoundingClientRect()
+    input.tx=(box.left+box.width/2)/innerWidth
+    input.ty=1-(box.top+box.height/2)/scene.clientHeight
+    input.sent=performance.now()
     text.textContent = chinese ? '已复制':'Copied'
   } catch {
     const range = document.createRange()
@@ -91,7 +109,7 @@ $('#copy').onclick = async () => {
     selection.addRange(range)
     text.textContent = chinese ? '已选中邮箱':'Email selected'
   }
-  reset = setTimeout(()=>text.textContent=chinese?text.dataset.cn:text.dataset.en,2200)
+  reset = setTimeout(()=>text.textContent='',2200)
 }
 const format = new Intl.DateTimeFormat('en-GB',{timeZone:'Australia/Brisbane',timeStyle:'medium'})
 let timer
@@ -233,3 +251,14 @@ document.documentElement.addEventListener('pointerleave',rest)
 window.addEventListener('blur',rest)
 window.addEventListener('resize',rest)
 window.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Tab')rest()})
+
+// Direct project links work even without WebGL and on a fresh page load.
+async function routeProject(){
+  const index=projects.findIndex(el=>location.hash==='#work/'+el.dataset.slug)
+  if(index<0)return
+  work.scrollIntoView({behavior:'instant'})
+  const open=await prepareReader()
+  open(index,false)
+}
+addEventListener('hashchange',routeProject)
+routeProject()

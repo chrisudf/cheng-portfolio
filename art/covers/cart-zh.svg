@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="508" viewBox="0 0 1024 508" font-family="Arial,PingFang SC,Microsoft YaHei,sans-serif">
+  <defs>
+    <radialGradient id="a" cx="26%" cy="45%" r="76%"><stop stop-color="#354c1b"/><stop offset="1" stop-color="#091008"/></radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M0 48V0H48" fill="none" stroke="#c6ff54" stroke-opacity=".15"/></pattern>
+    <filter id="b" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="10"/></filter>
+    <filter id="shadow" x="-60%" y="-60%" width="220%" height="220%"><feDropShadow dx="-8" dy="16" stdDeviation="20" flood-color="#000" flood-opacity=".74"/></filter>
+  </defs>
+  <rect x="0" y="0" width="1024" height="508" rx="0" fill="url(#a)"/><rect x="0" y="0" width="1024" height="508" rx="0" fill="url(#grid)"/>
+  <g transform="rotate(-9 322 254)" filter="url(#shadow)">
+      <path fill="#c6ff54" d="M155 42H489V466l-33-17-34 17-33-17-34 17-33-17-33 17-34-17-33 17-34-17-33 17Z"/>
+      <text x="194" y="123" font-size="26" fill="#152009" font-family="Menlo,Consolas,monospace" font-weight="700" letter-spacing="2">椰子水</text>
+      <path stroke="#152009" stroke-width="2" stroke-dasharray="6 6" d="M194 147H450"/>
+      <text x="185" y="285" font-size="167" fill="#152009" font-weight="700" letter-spacing="-12">1L</text><rect x="194" y="316" width="4" height="62" rx="0" fill="#152009"/><rect x="201" y="316" width="9" height="62" rx="0" fill="#152009"/><rect x="214" y="316" width="3" height="62" rx="0" fill="#152009"/><rect x="222" y="316" width="2" height="62" rx="0" fill="#152009"/><rect x="230" y="316" width="5" height="62" rx="0" fill="#152009"/><rect x="238" y="316" width="2" height="62" rx="0" fill="#152009"/><rect x="244" y="316" width="7" height="62" rx="0" fill="#152009"/><rect x="256" y="316" width="4" height="62" rx="0" fill="#152009"/><rect x="266" y="316" width="2" height="62" rx="0" fill="#152009"/><rect x="271" y="316" width="2" height="62" rx="0" fill="#152009"/><rect x="277" y="316" width="4" height="62" rx="0" fill="#152009"/><rect x="286" y="316" width="9" height="62" rx="0" fill="#152009"/><rect x="301" y="316" width="3" height="62" rx="0" fill="#152009"/><rect x="307" y="316" width="2" height="62" rx="0" fill="#152009"/><rect x="313" y="316" width="5" height="62" rx="0" fill="#152009"/><rect x="323" y="316" width="2" height="62" rx="0" fill="#152009"/><rect x="331" y="316" width="7" height="62" rx="0" fill="#152009"/><rect x="341" y="316" width="4" height="62" rx="0" fill="#152009"/><rect x="349" y="316" width="2" height="62" rx="0" fill="#152009"/><rect x="356" y="316" width="2" height="62" rx="0" fill="#152009"/><rect x="364" y="316" width="4" height="62" rx="0" fill="#152009"/><rect x="371" y="316" width="9" height="62" rx="0" fill="#152009"/><rect x="384" y="316" width="3" height="62" rx="0" fill="#152009"/><rect x="392" y="316" width="2" height="62" rx="0" fill="#152009"/><rect x="400" y="316" width="5" height="62" rx="0" fill="#152009"/><rect x="408" y="316" width="2" height="62" rx="0" fill="#152009"/><rect x="414" y="316" width="7" height="62" rx="0" fill="#152009"/><rect x="426" y="316" width="4" height="62" rx="0" fill="#152009"/><rect x="436" y="316" width="2" height="62" rx="0" fill="#152009"/><rect x="441" y="316" width="2" height="62" rx="0" fill="#152009"/><rect x="447" y="316" width="4" height="62" rx="0" fill="#152009"/>
+    </g>
+    <text x="555" y="111" font-size="28" fill="#c6ff54" font-family="Menlo,Consolas,monospace" font-weight="700">Coles 每件便宜</text>
+    <text x="546" y="245" font-size="140" fill="#fbfff6" font-weight="700" letter-spacing="-8">$0.20</text>
+    <rect x="554" y="279" width="365" height="1" rx="0" fill="#556644"/><rect x="554" y="341" width="365" height="1" rx="0" fill="#556644"/>
+    <text x="554" y="324" font-size="34" fill="#f6fbff" >Coles</text><text x="919" y="324" font-size="36" fill="#c6ff54" text-anchor="end" font-weight="700">$3.30</text>
+    <text x="554" y="385" font-size="34" fill="#f6fbff" >Woolworths</text><text x="919" y="385" font-size="36" fill="white" text-anchor="end" font-weight="700">$3.50</text>
+    <text x="554" y="423" font-size="21" fill="#cbd8b8" >Woolworths 买两件时的单价</text>
+  <path d="M32 62V32H62M962 476H992V446" fill="none" stroke="#c6ff54" opacity=".6" stroke-width="2"/>
+  </svg>

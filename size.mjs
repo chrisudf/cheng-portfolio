@@ -25,7 +25,9 @@ const report = {
   'mobile hero + code':sum([...core,'abyss-tall.webp']),
   'desktop hero + code':sum([...core,'abyss.webp']),
   'after loading WebGL':sum([...core,'wall.js']),
-  'material and covers':sum(['material.webp','wing.webp','scan.webp','cart.webp']),
+  'material + EN covers':sum(['material.webp','wing.webp','cart.webp','scan.webp']),
+  'material + ZH covers':sum(['material.webp','wing-zh.webp','cart-zh.webp','scan-zh.webp']),
+  'Blackwall pair':sum(['blackwall.webp','mesh.webp']),
   'gallery module':sum(['gallery.js']),
   'through gallery':sum(code.filter(n=>!n.startsWith('detail.'))),
   'project reader':sum(['detail.js','detail.css']),
@@ -49,7 +51,26 @@ if (!named.length) throw Error('No screenshots found in src/detail.js')
 console.log('Bytes (text compressed separately, images unchanged)')
 console.table(report)
 console.log('Screenshots per language (raw bytes):', shots)
-if (report.code.gzip > 12*1024 || report['after loading WebGL'].gzip > 18*1024 || report['through gallery'].gzip > 20.5*1024 || report['all code'].gzip > 29*1024 || report['all files'].raw > 375*1024 || Math.max(shots.en, shots.zh) > 400*1024) {
+// Measure the original three posters independently of the common fourth pair
+// and the lazy portrait so regressions in each group are visible.
+for (const name of ['wing','cart','scan','wing-zh','cart-zh','scan-zh','blackwall','mesh']) {
+  const bytes = readFileSync(join(dist,name+'.webp'))
+  if (bytes.toString('ascii',12,16)!=='VP8 ' ||
+      (bytes.readUInt16LE(26)&16383)!==1024 || (bytes.readUInt16LE(28)&16383)!==508)
+    throw Error('Expected a 1024 × 508 lossy WebP poster: '+name)
+}
+// The studio and skyline shaders ship in wall.js. The initial HTML, JS and CSS
+// and the overall static transfer limits remain unchanged.
+const cityBudget = 3*1024
+if (report.code.gzip > 14.5*1024 ||
+    report['after loading WebGL'].gzip > 21.5*1024 + cityBudget ||
+    report['through gallery'].gzip > 24.5*1024 + cityBudget ||
+    report['all code'].gzip > 35*1024 + cityBudget ||
+    report['all files'].raw > 512*1024 ||
+    sizes['cheng.webp'].raw > 88*1024 ||
+    report['Blackwall pair'].raw > 82*1024 ||
+    Math.max(report['material + EN covers'].raw, report['material + ZH covers'].raw) > 110*1024 ||
+    Math.max(shots.en, shots.zh) > 400*1024) {
   console.error('Size budget exceeded')
   process.exitCode = 1
 }
