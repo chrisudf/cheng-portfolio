@@ -22,7 +22,7 @@ const stories=[
     source:['Expo web build with market data from 14 Dec 2026.','截自 Expo 网页版，使用 2026 年 12 月 14 日的收盘数据。']
   },
   {
-    title:['Price comparison across two supermarkets','两家超市的价格对比'],
+    title:['Price alerts across two supermarkets (more to come)','两家超市的到价提醒（更多超市陆续加入）'],
     intro:['Price Cart is a Chrome extension that shows Coles and Woolworths prices side by side on the product page. Items can be saved to a list with a target price, and an alert is sent when the target is reached.',
       'Price Cart 是一款 Chrome 插件，在商品页并列显示 Coles 与 Woolworths 的价格。商品可加入清单并设置目标价，到价时发送提醒。'],
     decisions:[
