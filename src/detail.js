@@ -1,7 +1,8 @@
 // Each story: title, intro, study heading, study note, palette, stack, repository,
-// screenshots. Screenshots live in shots/<name>-<en|zh>.webp; a shot is [name, width,
-// height, caption], with height as [en, zh] when the two files differ. The ratio sets
-// each column so a row shares one height.
+// screenshot groups. Screenshots live in shots/<name>-<en|zh>.webp. A group is
+// [row, ...shots]: side by side when row is true, stacked otherwise. A shot is [name,
+// width, height, caption], with height as [en, zh] when the two files differ. In a row
+// the ratio sets each column so the shots share one height.
 const stories=[
   [
     ['Your watchlist, with context','带着上下文的自选股'],
@@ -13,9 +14,9 @@ const stories=[
     ['#3DF5C8','#2A6F97','#0B1620'],
     'React Native · Expo · TypeScript · FastAPI · WebSocket · Firebase',
     'tickerwing',
-    [true,
+    [[true,
       ['wing-list',540,1169,['Watchlist: live price, distance to the value zone and risk lights','自选列表：实时价格、离价值区的距离和风险灯']],
-      ['wing-detail',540,1169,['Ticker page: a year of closes against the value zone','个股页：一年的收盘走势和价值区']]],
+      ['wing-detail',540,1169,['Ticker page: a year of closes against the value zone','个股页：一年的收盘走势和价值区']]]],
     ['Captured from the app running on real data from the 14 Dec 2026 close.','截自 app 实际运行，数据是 2026-12-14 收盘。']
   ],
   [
@@ -28,10 +29,11 @@ const stories=[
     ['#FF8A1F','#FF2E63','#140D12'],
     'Python · pandas · yfinance · SEC EDGAR · cron · Resend',
     'watchlist-scanner',
-    [false,
+    [[false,
       ['scan-table',1400,629,['The overview table, sorted by what can be acted on','概览表，按能不能动手排序']],
-      ['scan-card',1000,[567,517],['One stock’s signal, with a suggested put to sell','单只股票的信号，附一张建议卖出的看跌期权']]],
-    ['Captured from the report for the 14 Dec 2026 close, watchlist only.','截自 2026-12-14 收盘的报告，只含自选股。']
+      ['scan-pe',1400,715,['The PE page: where each stock’s multiple sits in its own history, next to forward estimates','PE 分位页：每只股票的市盈率在自己历史里的位置，旁边是前瞻预期']],
+      ['scan-card',1000,[567,517],['One stock’s signal, with a suggested put to sell','单只股票的信号，附一张建议卖出的看跌期权']]]],
+    ['Captured from the report and the PE page for the 14 Dec 2026 close, watchlist only.','截自 2026-12-14 收盘的报告和 PE 分位页，只含自选股。']
   ],
   [
     ['Two shelves, one price','两家货架，一个价格'],
@@ -43,10 +45,12 @@ const stories=[
     ['#C6FF3D','#FF4F6D','#111417'],
     'JavaScript · Chrome Manifest V3 · Shadow DOM · Resend',
     'price-cart-extension',
-    [true,
+    [[true,
       ['cart-overlay',1000,818,['The overlay on a product page: the same item at both stores','商品页浮层：同一件商品在两家的价格']],
       ['cart-list',600,[981,951],['The price list: target prices, a paused item and a match at both stores','比价清单：目标价、暂停的条目，以及两家都到价的商品']]],
-    ['The extension’s real code running on saved product data. The product page behind the overlay is a placeholder.','插件的真实代码，跑在保存下来的商品数据上；浮层后面的商品页是占位图。']
+     [false,
+      ['cart-mail',1000,481,['The alert email when items reach their target','到价提醒邮件']]]],
+    ['The extension’s real code running on saved product data. The product page behind the overlay is a placeholder, and the email is the extension’s own template in a plain mail frame.','插件的真实代码，跑在保存下来的商品数据上；浮层后面的商品页是占位图，邮件是插件自己的模板，套了一个简单的邮件框。']
   ]
 ]
 
@@ -101,21 +105,27 @@ export function createReader(input,dialog,projects){
   function draw(i){
     current=input.index=i
     input.select?.(i)
-    const [title,intro,heading,note,palette,stack,repo,[row,...shots],source]=stories[i]
+    const [title,intro,heading,note,palette,stack,repo,groups,source]=stories[i]
     const cn=document.documentElement.lang==='zh-CN'
     const t=pair=>pair[+cn]
-    // A row shares one height, so each column gets its image's aspect ratio in fr.
     const size=([,w,h])=>[w,Array.isArray(h)?h[+cn]:h]
     const ratio=s=>{const [w,h]=size(s);return w/h}
-    const columns=row?shots.map(s=>ratio(s).toFixed(3)+'fr').join(' '):'1fr'
-    const span=row?shots.reduce((sum,s)=>sum+ratio(s),0):Math.max(...shots.map(ratio))
-    // Stacked shots keep their relative pixel widths, so their text comes out the same size.
-    const widest=Math.max(...shots.map(([,w])=>w))
-    const frames=shots.map(s=>{const [file,,,caption]=s,[w,h]=size(s);return`
+    const group=([row,...shots])=>{
+      // A row shares one height, so each column gets its image's aspect ratio in fr.
+      const columns=row?shots.map(s=>ratio(s).toFixed(3)+'fr').join(' '):'1fr'
+      const span=row?shots.reduce((sum,s)=>sum+ratio(s),0):Math.max(...shots.map(ratio))
+      const mixed=row&&shots.some(s=>ratio(s)>1)&&shots.some(s=>ratio(s)<1)
+      // Stacked shots keep their relative pixel widths, and a stack is at most 0.78 of its
+      // widest file, so text in every screenshot comes out at about the same size.
+      const widest=Math.max(...shots.map(([,w])=>w))
+      return `
+          <div class="frames${row?' row':''}${mixed?' mixed':''}" style="grid-template-columns:${columns};--span:${span.toFixed(3)}${row?'':`;max-width:min(100%,1000px,${Math.round(widest*.78)}px)`}">${shots.map(s=>{const [file,,,caption]=s,[w,h]=size(s);return`
             <div class="shot"${row?'':` style="max-width:${(100*w/widest).toFixed(1)}%"`}>
               <a href="shots/${file}-${cn?'zh':'en'}.webp" target="_blank" rel="noopener"><img src="shots/${file}-${cn?'zh':'en'}.webp" width="${w}" height="${h}" alt="${cn?'查看原图':'Open full-size screenshot'}" loading="lazy" decoding="async" onerror="this.closest('.shots').hidden=true"></a>
               <p>${t(caption)}</p>
-            </div>`}).join('')
+            </div>`}).join('')}
+          </div>`
+    }
     dialog.style.setProperty('--accent',palette[0])
     dialog.innerHTML=`
       <div class="bar">
@@ -140,8 +150,7 @@ export function createReader(input,dialog,projects){
         </div>
         <section class="shots">
           <div class="shots-head"><b>${cn?'真实截图':'Screenshots'}</b><span>${t(source)}${cn?'':' The interface is in Chinese; labels were translated for this page.'}</span></div>
-          <div class="frames${row?' row':''}${row&&shots.some(s=>ratio(s)>1)&&shots.some(s=>ratio(s)<1)?' mixed':''}" style="grid-template-columns:${columns};--span:${span.toFixed(3)}">${frames}
-          </div>
+${groups.map(group).join('')}
         </section>
         <section class="story">
           <figure>${study(i)}
