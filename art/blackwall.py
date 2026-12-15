@@ -1,10 +1,14 @@
 """Bake two aligned passes of the site's actual entrance for the Blackwall slider.
-Run with Chrome and cwebp, only when the scene changes. Nothing is fetched.
+Run with Chrome and cwebp or Pillow, only when the scene changes. Nothing is fetched.
 """
 import base64, os, pathlib, shutil, subprocess, tempfile
 
 root=pathlib.Path(__file__).resolve().parent.parent
-chrome=os.environ.get('CHROME') or shutil.which('chromium') or shutil.which('google-chrome') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+chrome=os.environ.get('CHROME') or next((c for c in (
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    r'C:\Program Files\Google\Chrome\Application\chrome.exe',
+    'chromium','google-chrome') if shutil.which(c)),None)
+if not chrome: raise SystemExit('Set CHROME to the Chrome executable.')
 material=base64.b64encode((root/'dist/material.webp').read_bytes()).decode()
 src=(root/'src/wall.js').read_text()
 def patch(needle,value):
@@ -55,12 +59,16 @@ with tempfile.TemporaryDirectory() as tmp:
     for name,wire in [('blackwall',False),('mesh',True)]:
         page=tmp/(name+'.html')
         png=page.with_suffix('.png')
-        page.write_text('<!doctype html><style>body{margin:0}canvas{width:1024px;height:508px}</style><canvas></canvas><i id="bolt"></i><script>'+src+
+        page.write_text('<!doctype html><style>body{margin:0}canvas{width:1024px;height:508px}</style><canvas></canvas><i id="bolt"></i><a class="brand" hidden><img alt=""></a><i class="identity"></i><i class="email"></i><script>'+src+
           'window.createWall(document.querySelector("canvas"),{station:0,travel:0,loading:true,active:false,x:0,y:0,red:'+str(not wire).lower()+',wire:'+str(wire).lower()+',projects:Array(4)})</script>')
         subprocess.run([chrome,'--headless=new','--hide-scrollbars','--disable-background-networking','--force-device-scale-factor=1',
             '--user-data-dir='+str(tmp/'profile'),'--window-size=1024,508','--virtual-time-budget=2000',f'--screenshot={png}',page.as_uri()],
             check=True,capture_output=True,timeout=60)
         dest=root/'dist'/(name+'.webp')
-        subprocess.run(['cwebp','-quiet','-q','75','-m','6','-crop','0','0','1024','508',str(png),'-o',str(dest)], check=True)
+        if shutil.which('cwebp'):
+            subprocess.run(['cwebp','-quiet','-q','75','-m','6','-crop','0','0','1024','508',str(png),'-o',str(dest)], check=True)
+        else:
+            from PIL import Image
+            Image.open(png).convert('RGB').crop((0,0,1024,508)).save(dest,quality=75,method=6)
         if dest.stat().st_size<3000: raise RuntimeError('Scene did not render')
         print(dest.name,dest.stat().st_size)

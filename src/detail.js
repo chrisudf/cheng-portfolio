@@ -15,7 +15,7 @@ const stories=[
     flow:[['Quotes + scans','FastAPI','WebSocket / HTTP','React Native'],['行情与扫描结果','FastAPI','WebSocket / HTTP','移动端自选列表']],
     stack:'React Native · Expo · TypeScript · FastAPI · WebSocket · Firebase',
     repo:'tickerwing',
-    facts:[['15 s',['Fallback interval during trading','交易时段备用轮询间隔']],['5 min',['Fallback interval after hours','休市时备用轮询间隔']]],
+    facts:[['15 s',['Fallback interval during trading','交易时段备用轮询间隔']],['5 min',['Fallback interval when the market is closed','休市时备用轮询间隔']]],
     groups:[[true,
       ['wing-list',540,1169,['Live prices alongside risk flags from the last scan','实时行情和上次扫描的风险提示']],
       ['wing-detail',540,1169,['A year of closing prices against the selected range','过去一年的收盘价与设定的估值区间']]]],
