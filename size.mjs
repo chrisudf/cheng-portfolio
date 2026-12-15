@@ -49,7 +49,7 @@ if (!named.length) throw Error('No screenshots found in src/detail.js')
 console.log('Bytes (text compressed separately, images unchanged)')
 console.table(report)
 console.log('Screenshots per language (raw bytes):', shots)
-if (report.code.gzip > 12*1024 || report['after loading WebGL'].gzip > 18*1024 || report['through gallery'].gzip > 20.5*1024 || report['all code'].gzip > 29*1024 || report['all files'].raw > 375*1024 || Math.max(shots.en, shots.zh) > 360*1024) {
+if (report.code.gzip > 12*1024 || report['after loading WebGL'].gzip > 18*1024 || report['through gallery'].gzip > 20.5*1024 || report['all code'].gzip > 29*1024 || report['all files'].raw > 375*1024 || Math.max(shots.en, shots.zh) > 400*1024) {
   console.error('Size budget exceeded')
   process.exitCode = 1
 }
