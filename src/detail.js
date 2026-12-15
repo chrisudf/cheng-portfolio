@@ -31,7 +31,7 @@ const stories=[
     'watchlist-scanner',
     [[false,
       ['scan-table',1400,629,['The overview table, sorted by what can be acted on','概览表，按能不能动手排序']],
-      ['scan-pe',1400,715,['The PE page: where each stock’s multiple sits in its own history, next to forward estimates','PE 分位页：每只股票的市盈率在自己历史里的位置，旁边是前瞻预期']],
+      ['scan-pe',1400,715,['The PE page in the companion SEC backend: where each stock’s multiple sits in its own history, next to forward estimates','配套 SEC 后端里的 PE 分位页：每只股票的市盈率在自己历史里的位置，旁边是前瞻预期']],
       ['scan-card',1000,[567,517],['One stock’s signal, with a suggested put to sell','单只股票的信号，附一张建议卖出的看跌期权']]]],
     ['Captured from the report and the PE page for the 14 Dec 2026 close, watchlist only.','截自 2026-12-14 收盘的报告和 PE 分位页，只含自选股。']
   ],
@@ -119,7 +119,7 @@ export function createReader(input,dialog,projects){
       // widest file, so text in every screenshot comes out at about the same size.
       const widest=Math.max(...shots.map(([,w])=>w))
       return `
-          <div class="frames${row?' row':''}${mixed?' mixed':''}" style="grid-template-columns:${columns};--span:${span.toFixed(3)}${row?'':`;max-width:min(100%,1000px,${Math.round(widest*.78)}px)`}">${shots.map(s=>{const [file,,,caption]=s,[w,h]=size(s);return`
+          <div class="frames${row?' row':''}${mixed?' mixed':''}" style="grid-template-columns:${columns};--span:${span.toFixed(3)}${row?'':`;--cap:${Math.round(widest*.78)}px`}">${shots.map(s=>{const [file,,,caption]=s,[w,h]=size(s);return`
             <div class="shot"${row?'':` style="max-width:${(100*w/widest).toFixed(1)}%"`}>
               <a href="shots/${file}-${cn?'zh':'en'}.webp" target="_blank" rel="noopener"><img src="shots/${file}-${cn?'zh':'en'}.webp" width="${w}" height="${h}" alt="${cn?'查看原图':'Open full-size screenshot'}" loading="lazy" decoding="async" onerror="this.closest('.shots').hidden=true"></a>
               <p>${t(caption)}</p>
