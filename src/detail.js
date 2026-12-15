@@ -1,98 +1,108 @@
-// Each story: title, intro, study heading, study note, palette, stack, repository,
-// screenshot groups. Screenshots live in shots/<name>-<en|zh>.webp. A group is
-// [row, ...shots]: side by side when row is true, stacked otherwise. A shot is [name,
-// width, height, caption], with height as [en, zh] when the two files differ. In a row
-// the ratio sets each column so the shots share one height.
+// Each poster is paired with a bilingual case study and screenshot groups.
+// Group [row, ...shots], shot [stem, width, height or [en, zh], caption].
 const stories=[
-  [
-    ['Your watchlist, with context','带着上下文的自选股'],
-    ['An Android app for the stocks I follow. Each row shows the live price, how far it sits from its own value zone and which risk lights are on. Tap a ticker for the chart, valuation, insider trades, new filings and what the big 13F funds did last quarter. Quotes stream over a WebSocket from my own FastAPI backend, and alerts reach the phone through Firebase.',
-     '一款跟踪自选股的安卓 app。每一行显示实时价格、离它自己的价值区有多远、亮了哪几盏风险灯。点进个股，能看到走势、估值、内部人交易、新公告，以及大机构上一季度在 13F 里的增减仓。行情由我自己写的 FastAPI 后端经 WebSocket 推送，提醒通过 Firebase 推到手机。'],
-    ['Valuation band','估值区间'],
-    ['Price is earnings times a multiple. Draw the range of multiples a stock has traded at over the years and today’s price lands somewhere inside that band. The marker shows how far it sits from the cheap edge and from the expensive one.',
-     '价格等于每股收益乘以市盈率。把一只股票多年来的市盈率范围画成一条带，今天的价格就落在带里的某个位置。标记显示它离便宜的一边和贵的一边各有多远。'],
-    ['#3DF5C8','#2A6F97','#0B1620'],
-    'React Native · Expo · TypeScript · FastAPI · WebSocket · Firebase',
-    'tickerwing',
-    [[true,
-      ['wing-list',540,1169,['Watchlist: live price, distance to the value zone and risk lights','自选列表：实时价格、离价值区的距离和风险灯']],
-      ['wing-detail',540,1169,['Ticker page: a year of closes against the value zone','个股页：一年的收盘走势和价值区']]]],
-    ['Captured from the app running on real data from the 14 Dec 2026 close.','截自 app 实际运行，数据是 2026-12-14 收盘。']
-  ],
-  [
-    ['The market, read twice a day','每天读两遍市场'],
-    ['A Python scanner on a small cloud server. Shortly after the open and again before the close it works through every stock on the watchlist: value zone, trend and drawdown, new 8-K filings, share offerings, insider buying and unusual options volume. Then it sends one email, sorted by what can be acted on, down to a specific option contract. Between scans it checks SEC filings every 15 minutes, and more than nine hundred tests keep each signal honest.',
-     '一个跑在小型云服务器上的 Python 扫描器。开盘后不久和收盘前各跑一次，逐只检查自选股：价值区、趋势和回撤、新的 8-K 公告、增发、内部人买入和异常期权成交。然后发出一封邮件，按能不能动手排序，具体到哪一张期权合约。两次扫描之间每 15 分钟查一次 SEC 公告，九百多个测试守着每一条信号。'],
-    ['Signal triage','信号分级'],
-    ['Every row is a stock and every column a check. Most cells stay dark. Only a cell that turns red or orange earns a line in the email.',
-     '每一行是一只股票，每一列是一项检查。大多数格子保持暗色，只有亮成红色或橙色的那一格，才会写进邮件。'],
-    ['#FF8A1F','#FF2E63','#140D12'],
-    'Python · pandas · yfinance · SEC EDGAR · cron · Resend',
-    'watchlist-scanner',
-    [[false,
-      ['scan-table',1400,629,['The overview table, sorted by what can be acted on','概览表，按能不能动手排序']],
-      ['scan-pe',1400,715,['The PE page in the companion SEC backend: where each stock’s multiple sits in its own history, next to forward estimates','配套 SEC 后端里的 PE 分位页：每只股票的市盈率在自己历史里的位置，旁边是前瞻预期']],
-      ['scan-card',1000,[567,517],['One stock’s signal, with a suggested put to sell','单只股票的信号，附一张建议卖出的看跌期权']]]],
-    ['Captured from the report and the PE page for the 14 Dec 2026 close, watchlist only.','截自 2026-12-14 收盘的报告和 PE 分位页，只含自选股。']
-  ],
-  [
-    ['Two shelves, one price','两家货架，一个价格'],
-    ['A Chrome extension that compares Coles and Woolworths while you shop. On a product page it finds the same item at the other store by its barcode and compares multi-buy deals per unit. Items go on a list with a target price. Woolworths prices are checked every day at noon, and a notification or an email arrives when something reaches its target. It runs in your own browser, so the stores see an ordinary visit instead of a scraper.',
-     '一个 Chrome 插件，逛超市网站时直接比较 Coles 和 Woolworths 的价格。在商品页上，它按条形码找到另一家的同一件商品，多件优惠按单件折算后再比。商品可以加进清单并设目标价；Woolworths 的价格每天中午查一次，到价时弹通知或发邮件。它跑在你自己的浏览器里，超市看到的是一次普通访问，而不是爬虫。'],
-    ['Unit price check','单价核对'],
-    ['Divide the shelf price by the pack size and compare the result with the unit price the store prints. When the two differ by more than double, the extension shows its own number instead.',
-     '用售价除以规格，再和店家标出的单价对比。两者相差两倍以上时，插件改为显示自己算出的单价。'],
-    ['#C6FF3D','#FF4F6D','#111417'],
-    'JavaScript · Chrome Manifest V3 · Shadow DOM · Resend',
-    'price-cart-extension',
-    [[true,
-      ['cart-overlay',1000,818,['The overlay on a product page: the same item at both stores','商品页浮层：同一件商品在两家的价格']],
-      ['cart-list',600,[981,951],['The price list: target prices, a paused item and a match at both stores','比价清单：目标价、暂停的条目，以及两家都到价的商品']]],
-     [false,
-      ['cart-mail',1000,481,['The alert email when items reach their target','到价提醒邮件']]]],
-    ['The extension’s real code running on saved product data. The product page behind the overlay is a placeholder, and the email is the extension’s own template in a plain mail frame.','插件的真实代码，跑在保存下来的商品数据上；浮层后面的商品页是占位图，邮件是插件自己的模板，套了一个简单的邮件框。']
-  ]
+  {
+    title:['Your watchlist, beyond the price.','股价之外，还要看什么？'],
+    intro:['A price change tells me very little on its own. I built TickerWing to see how close a stock is to my valuation range, which risk flags are on and what the company just filed. A tap opens the chart and the filings behind the numbers.',
+      '光看涨跌幅，我很难判断哪只股票值得细看。我做了 TickerWing，把现价、我设定的估值区间和风险提示放在同一行。点开一只股票，就能对照走势图，查到公司最近提交的公告。'],
+    decisions:[
+      ['Two clocks, one screen','两种更新频率，一张自选列表'],
+      ['Quotes change throughout the day. Risk flags come from the last scan. I show both timestamps so a fresh price never makes an older assessment look live.',
+       '股价随成交更新，风险提示却来自上一次扫描。我把两个更新时间分别标出来，避免让人误以为刚跳动的行情也更新了风险判断。'],
+      ['If the WebSocket drops during trading, the app checks prices every 15 seconds. It pauses both the stream and the fallback when it moves to the background.',
+       '交易时段如果 WebSocket 断开，应用就改为每 15 秒请求一次报价。切到后台时，推送连接和轮询都会暂停。']
+    ],
+    flow:[['Quotes + scans','FastAPI','WebSocket / HTTP','React Native'],['行情与扫描结果','FastAPI','WebSocket / HTTP','移动端自选列表']],
+    stack:'React Native · Expo · TypeScript · FastAPI · WebSocket · Firebase',
+    repo:'tickerwing',
+    facts:[['15 s',['Fallback interval during trading','交易时段备用轮询间隔']],['5 min',['Fallback interval when the market is closed','休市时备用轮询间隔']]],
+    groups:[[true,
+      ['wing-list',540,1169,['Live prices alongside risk flags from the last scan','实时行情和上次扫描的风险提示']],
+      ['wing-detail',540,1169,['A year of closing prices against the selected range','过去一年的收盘价与设定的估值区间']]]],
+    source:['Expo web build with market data from 14 Dec 2026.','截自 Expo 网页版，使用 2026 年 12 月 14 日的收盘数据。']
+  },
+  {
+    title:['Two supermarkets. One shopping list.','两家超市，一张清单。'],
+    intro:['I used to switch tabs to check if a special was really cheaper. Price Cart puts both prices on the product page. I can save an item, set a target and get an alert when the price drops.',
+      '看到超市特价，我总要切到另一家网站，确认到底哪边划算。现在打开商品页就能看到两家的价格，还能把商品加入清单，设好目标价，到价时收到提醒。'],
+    decisions:[
+      ['What does one actually cost?','买几件，才能拿到这个单价？'],
+      ['I match products by barcode and keep the purchase condition next to the price. In this example, Woolworths charges $3.50 each only if you buy two. A single bottle costs $5.50.',
+       '我用条形码匹配同款商品，把优惠条件和折算后的单价放在一起。以图里的椰子水为例，Woolworths 要买两瓶才是每瓶 $3.50，只买一瓶是 $5.50。'],
+      ['Coles prices come from pages you visit. The extension checks tracked Woolworths items daily and shows when each price was seen. Your list stays in the browser.',
+       'Coles 的价格来自你浏览过的商品页，Woolworths 清单里的商品每天检查一次。插件会标明每个价格的采集时间，清单保存在本地浏览器里。']
+    ],
+    flow:[['Product page','Barcode match','Unit price','List + alerts'],['商品页','条形码匹配','折算单价','清单与提醒']],
+    stack:'JavaScript · Chrome Manifest V3 · Shadow DOM · Resend',
+    repo:'price-cart-extension',
+    facts:[['$5.50',['One bottle at Woolworths in the demo','示例中 Woolworths 单瓶售价']],['$3.50',['Per bottle when buying two','买两瓶时的每瓶单价']]],
+    groups:[[true,
+      ['cart-overlay',1000,818,['Both prices, including the minimum quantity for the deal','同款比价和多件优惠的购买条件']],
+      ['cart-list',600,[981,951],['Price targets and paused alerts','目标价与暂停提醒的商品']]],
+      [false,['cart-mail',1000,481,['The email sent when a price hits its target','商品达到目标价时的邮件']]]],
+    source:['Extension running on saved sample data. The product page and mail window are mockups.','插件使用保存的样例数据运行，商品页背景和邮件外框为示意。']
+  },
+  {
+    title:['Two scans. One clear picture.','一天两次扫描，先看重要变化。'],
+    intro:['US markets trade through the night in Brisbane. I built a Python scanner that emails me a short update after the open and a ranked report before the close. Between scans it checks SEC filings every 15 minutes.',
+      '在布里斯班，美股交易时段横跨深夜。我写了一个 Python 扫描器，开盘后发一封异动速报，收盘前再把自选股按优先级整理成邮件。两次扫描之间，它每 15 分钟检查一次 SEC 公告。'],
+    decisions:[
+      ['When is a missing report a bug?','没收到邮件，是休市还是漏跑？'],
+      ['New York changes its clocks twice a year. Brisbane doesn’t. I schedule retries in Brisbane time and check the New York trading window before each run.',
+       '纽约每年要调两次时钟，布里斯班全年不变。我在本地安排多个执行和重试时间，每次先按纽约时间核对交易窗口。'],
+      ['A separate check compares generated reports with the exchange calendar. It expects two on a full day, one on a half-day and none on a holiday.',
+       '我另做了一道检查，按交易日历核对报告数量。正常交易日两份，半日市一份，休市零份。这样能发现漏跑，也不会在节假日误报。']
+    ],
+    flow:[['Quotes + filings','Python / pandas','Ranked signals','Email report'],['行情与公告','Python / pandas','信号分级','邮件简报']],
+    stack:'Python · pandas · yfinance · SEC EDGAR · cron · Resend',
+    repo:'watchlist-scanner',
+    facts:[['2',['Reports per full trading day','完整交易日的简报数']],['15 min',['Between SEC filing checks','SEC 公告检查间隔']]],
+    groups:[[false,
+      ['scan-table',1400,629,['Watchlist overview ranked by priority','按优先级排序的自选股概览']],
+      ['scan-card',1000,[567,517],['A closer look at the checks behind one signal','展开单只标的，查看信号依据']],
+      ['scan-pe',1400,715,['Historical P/E percentiles and forward estimates from the companion SEC backend','配套 SEC 后端展示的历史市盈率分位与未来预期']]]],
+    source:['Watchlist only, 14 Dec 2026.','2026 年 12 月 14 日的报告，仅展示自选股。']
+  },
+  {
+    title:['From a mesh to a city at night.','从一组网格到一座夜城。'],
+    intro:['I wanted moving between projects to feel like walking through a gallery. I built the gate, floating panels and skyline in one WebGL scene. Hold down the entrance control to fly through, or go straight to the work with the navigation.',
+      '我想让浏览作品的过程像走进一座展厅。于是我用原生 WebGL 把闸门、悬浮展板和城市天际线放在同一个场景里。长按可以穿过闸门，也能从导航直接进入展厅。'],
+    decisions:[
+      ['Where can I spend fewer pixels?','哪些地方可以少画一些像素？'],
+      ['The wet pavement only needs a soft reflection. I render a mirrored view at 45% of the scene’s width and height, then distort it with noise to suggest water between the tiles.',
+       '湿地砖上的倒影本来就模糊。我把镜像画面的宽高各缩到主画面的 45%，再用噪声扰动采样位置，模拟砖缝里的积水。'],
+      ['All four covers share a texture. I animate the centre panel in the shader, so the effect also appears in its reflection. When you open a project, the camera stops and the browser takes over the text and images.',
+       '四块展板共用一张纹理图集。居中封面的动效由着色器绘制，地面倒影也跟着变化。打开详情后，相机停下，正文和图片交给浏览器排版。']
+    ],
+    flow:[['Scene geometry','GLSL shaders','Mirror pass','Final frame'],['场景几何','GLSL 着色器','镜像渲染','画面合成']],
+    stack:'WebGL · GLSL · JavaScript · CSS',
+    repo:'cheng-portfolio',
+    facts:[['1',['WebGL context','WebGL 上下文']],['45%',['Reflection width & height','倒影宽高比例']]],
+    source:['Drag the divider to compare two renders from the same camera.','拖动分隔线，对比同一机位下的线框和最终画面。']
+  }
 ]
 
-// Lightweight, project-specific vector studies reuse the cover palettes.
-function study(i){
-  const mono='font-family="monospace"'
-  let paths=''
-  if(!i){
-    // Valuation band: PE range times rising earnings, with the price inside it.
-    let upper=[],lower=[],price=[]
-    for(let n=0;n<=40;n++){
-      const x=70+n*19,base=372-n*4.4-Math.sin(n*.35)*9,width=104+n*1.4
-      lower.push(x+' '+base.toFixed(1))
-      upper.push(x+' '+(base-width).toFixed(1))
-      price.push(x+' '+(base-width*(.5+.42*Math.sin(n*.41)*Math.cos(n*.11))).toFixed(1))
-    }
-    paths='<path d="M'+upper.join('L')+'L'+lower.reverse().join('L')+'Z" fill="currentColor" opacity=".16"/>'
-    paths+='<path d="M'+upper.join('L')+'" stroke="currentColor" stroke-width="2" fill="none"/><path d="M'+lower.reverse().join('L')+'" stroke="currentColor" stroke-width="2" fill="none"/>'
-    paths+='<path d="M'+price.join('L')+'" stroke="white" stroke-width="3" fill="none"/>'
-    const [x,y]=price.at(-1).split(' ')
-    paths+='<circle cx="'+x+'" cy="'+y+'" r="10" fill="#0b1620" stroke="white" stroke-width="4"/><text x="'+(x-24)+'" y="'+(y-26)+'" fill="white" font-size="21" '+mono+' text-anchor="end">TODAY</text>'
-    paths+='<text x="70" y="'+(upper[0].split(' ')[1]-30)+'" fill="currentColor" font-size="19" '+mono+'>PE HIGH</text><text x="70" y="'+(+lower.at(0).split(' ')[1]+34)+'" fill="currentColor" font-size="19" '+mono+'>PE LOW</text>'
-  }else if(i===1){
-    // Signal grid: a few lit cells among many dark ones.
-    const checks=['8-K','DILUTE','TREND','OPTIONS','PE','VOLUME']
-    const lit={'1,0':'#FF2E63','3,2':'currentColor','4,3':'currentColor','6,1':'#FF2E63','8,4':'currentColor','9,3':'currentColor','2,5':'currentColor'}
-    checks.forEach((c,k)=>paths+='<text x="'+(238+k*104)+'" y="48" fill="white" font-size="17" '+mono+' text-anchor="middle">'+c+'</text>')
-    for(let r=0;r<11;r++){
-      paths+='<text x="150" y="'+(94+r*33)+'" fill="#8d7480" font-size="17" '+mono+' text-anchor="end">'+String(r+1).padStart(2,'0')+'</text>'
-      for(let k=0;k<6;k++)
-        paths+='<rect x="'+(190+k*104)+'" y="'+(74+r*33)+'" width="96" height="26" fill="'+(lit[r+','+k]??'#2a1d24')+'"/>'
-    }
-  }else{
-    // Unit price: recompute and replace a label that is off by more than double.
-    paths='<path d="M90 96h330l40 40v190l-40 40H90Z" fill="none" stroke="white" stroke-width="3"/><circle cx="430" cy="231" r="11" fill="none" stroke="white" stroke-width="3"/>'
-    paths+='<text x="124" y="156" fill="white" font-size="24" '+mono+'>SHELF   $6.00</text><text x="124" y="204" fill="white" font-size="24" '+mono+'>PACK    500 G</text>'
-    paths+='<path d="M124 236h270" stroke="white" stroke-width="2"/><text x="124" y="290" fill="currentColor" font-size="30" '+mono+' font-weight="bold">$1.20 / 100 G</text>'
-    paths+='<text x="560" y="156" fill="#8a9098" font-size="21" '+mono+'>STORE LABEL</text><text x="560" y="204" fill="#FF4F6D" font-size="30" '+mono+'>$12.00 / 100 G</text><path d="M552 194h274" stroke="#FF4F6D" stroke-width="4"/>'
-    paths+='<text x="560" y="260" fill="#8a9098" font-size="21" '+mono+'>OFF BY 10×</text><path d="M560 300h200" stroke="currentColor" stroke-width="7"/><path d="M748 284l22 16-22 16" fill="none" stroke="currentColor" stroke-width="7"/>'
-  }
-  return '<svg viewBox="0 0 900 450" aria-hidden="true">'+paths+'</svg>'
+// Small, hand-drawn glyphs shared by the stack and the data flow.
+const paths={
+  mobile:'M7 2h10v20H7zM10 18h4',
+  code:'M8 6l-6 6 6 6m8-12 6 6-6 6M14 3l-4 18',
+  data:'M4 6a8 3 0 1 0 16 0a8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0',
+  box:'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',
+  pulse:'M1 12h6l3-8 4 16 3-8h6',
+  screen:'M2 4h20v15H2zM2 9h20M5 6.5h2',
+  mail:'M2 5h20v14H2zM2 5l10 8L22 5',
+  check:'M4 6h16M4 12h11M4 18h6M14 17l3 3 5-7'
 }
+const icon=id=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[id]}"/></svg>`
+const techIcon=tech=>{
+  if(/React|Expo/.test(tech))return 'mobile'
+  if(/FastAPI|pandas|SEC|Firebase/.test(tech))return 'data'
+  if(/Chrome|CSS/.test(tech))return 'screen'
+  if(/WebGL|Shadow DOM/.test(tech))return 'box'
+  if(/WebSocket|yfinance|cron/.test(tech))return 'pulse'
+  return tech==='Resend'?'mail':'code'
+}
+const diagrams=[['pulse','data','code','mobile'],['screen','code','check','pulse'],['data','code','pulse','mail'],['box','code','pulse','screen']]
 
 export function createReader(input,dialog,projects){
   const style=document.createElement('link')
@@ -100,12 +110,13 @@ export function createReader(input,dialog,projects){
   style.href='detail.css'
   const loaded=new Promise(resolve=>{style.onload=style.onerror=resolve})
   document.head.append(style)
-  let current=0,frame=0,progress=0,entering=false,pending=false
+  let current=0,frame=0,progress=0,entering=false,pending=0
+  const url=i=>'#work/'+projects[i].dataset.slug
   const name=i=>projects[i].querySelector('.name').textContent
   function draw(i){
     current=input.index=i
     input.select?.(i)
-    const [title,intro,heading,note,palette,stack,repo,groups,source]=stories[i]
+    const {title,intro,decisions,flow,stack,repo,groups,source,facts}=stories[i]
     const cn=document.documentElement.lang==='zh-CN'
     const t=pair=>pair[+cn]
     const size=([,w,h])=>[w,Array.isArray(h)?h[+cn]:h]
@@ -121,52 +132,84 @@ export function createReader(input,dialog,projects){
       return `
           <div class="frames${row?' row':''}${mixed?' mixed':''}" style="grid-template-columns:${columns};--span:${span.toFixed(3)}${row?'':`;--cap:${Math.round(widest*.78)}px`}">${shots.map(s=>{const [file,,,caption]=s,[w,h]=size(s);return`
             <div class="shot"${row?'':` style="max-width:${(100*w/widest).toFixed(1)}%"`}>
-              <a href="shots/${file}-${cn?'zh':'en'}.webp" target="_blank" rel="noopener"><img src="shots/${file}-${cn?'zh':'en'}.webp" width="${w}" height="${h}" alt="${cn?'查看原图':'Open full-size screenshot'}" loading="lazy" decoding="async" onerror="this.closest('.shots').hidden=true"></a>
+              <a href="shots/${file}-${cn?'zh':'en'}.webp" target="_blank" rel="noopener"><img src="shots/${file}-${cn?'zh':'en'}.webp" width="${w}" height="${h}" alt="${t(caption)}" loading="lazy" decoding="async" onerror="this.closest('.shots').hidden=true"></a>
               <p>${t(caption)}</p>
             </div>`}).join('')}
           </div>`
     }
-    dialog.style.setProperty('--accent',palette[0])
+    const link=`<a class="repo" href="https://github.com/chrisudf/${repo}" target="_blank" rel="noopener">${cn?'在 GitHub 查看源码':'View source on GitHub'} ↗</a>`
+    const preview=groups?groups.map(group).join(''):`
+      <div class="compare">
+        <img src="${projects[i].querySelector('img').src}" width="1024" height="508" alt="${cn?'最终画面':'Final render'}">
+        <img class="wire" src="${projects[i].querySelector('.mesh').src}" width="1024" height="508" alt="${cn?'线框':'Wireframe'}">
+        <span>${cn?'线框':'Wireframe'}</span><span>${cn?'成片':'Render'}</span>
+        <i aria-hidden="true"></i>
+        <input type="range" min="0" max="100" value="50" aria-label="${cn?'线框占比':'Wireframe percentage'}">
+      </div>`
+    dialog.style.setProperty('--accent',getComputedStyle(projects[i]).getPropertyValue('--tone'))
     dialog.innerHTML=`
       <div class="bar">
         <button class="return" autofocus>← &nbsp;${cn?'返回作品':'Back to work'}</button>
-        <span>0${i+1} &nbsp;/&nbsp; 03</span>
+        <div><button class="language">${cn?'EN':'中文'}</button><span>0${i+1} &nbsp;/&nbsp; 0${projects.length}</span></div>
       </div>
       <div class="reading"></div>
       <article tabindex="0">
         <div class="lead">
           <div class="headline">
-            <span class="kicker">${cn?'个人项目':'Side project'} &nbsp; / &nbsp; ${projects[i].querySelector('.category').textContent}</span>
+            <span class="kicker">${cn?'个人项目':'Side project'} &nbsp; / &nbsp; ${projects[i].querySelector('.category span').textContent}</span>
             <h2 id="title">${name(i)}</h2>
           </div>
           <img class="still" src="${projects[i].querySelector('img').src}" width="1024" height="508" alt="${name(i)}">
           <div class="brief">
             <h3>${t(title)}</h3>
             <div><p>${t(intro)}</p>
-              <p class="stack">${stack}</p>
-              <a class="repo" href="https://github.com/chrisudf/${repo}" target="_blank" rel="noopener">${cn?'GitHub 上的源码':'Source on GitHub'} ↗</a>
-              <div class="palette">${palette.map(c=>'<span style="--swatch:'+c+'">'+c+'</span>').join('')}</div></div>
+              <p class="stack">${stack.split(' · ').map(tech=>'<span>'+icon(techIcon(tech))+tech+'</span>').join('')}</p>
+              ${link}
+            </div>
           </div>
         </div>
-        <section class="shots">
-          <div class="shots-head"><b>${cn?'真实截图':'Screenshots'}</b><span>${t(source)}${cn?'':' The interface is in Chinese; labels were translated for this page.'}</span></div>
-${groups.map(group).join('')}
+        <section class="shots" data-app="${projects[i].dataset.slug}">
+          <div class="shots-head"><b>${groups?(cn?'产品截图':'Product preview'):(cn?'渲染对比':'Render comparison')}</b><span>${t(source)}${cn||!groups?'':' English labels are translations of the Chinese interface.'}</span></div>
+          ${preview}
+        </section>
+        <section class="notes">
+          <b class="kicker">${cn?'工程取舍':'Engineering decisions'}</b>
+          <div class="decision">
+            <h3>${t(decisions[0])}</h3>
+            <div><p>${t(decisions[1])}</p><p>${t(decisions[2])}</p></div>
+          </div>
+          <div class="facts">${facts.map(([value,label])=>`<div><strong>${value}</strong><span>${t(label)}</span></div>`).join('')}</div>
+          <b class="kicker">${cn?'数据流程':'Data flow'}</b>
+          <ol class="flow">${t(flow).map((label,j)=>'<li>'+icon(diagrams[i][j])+label+'</li>').join('')}</ol>
+          ${link}
         </section>
         <section class="story">
-          <figure>${study(i)}
-            <figcaption><b>${t(heading)}</b><span>${t(note)}</span></figcaption>
-          </figure>
-          <button class="next"><span>${cn?'下一个作品':'Next project'} ↗</span>${name((i+1)%3)}</button>
+          <button class="next"><span>${cn?'下一个作品':'Next project'} ↗</span>${name((i+1)%projects.length)}</button>
         </section>
       </article>`
     const article=dialog.querySelector('article')
+    const slider=article.querySelector('input')
+    if(slider)slider.oninput=()=>slider.parentElement.style.setProperty('--cut',slider.value+'%')
     const line=dialog.querySelector('.reading')
     article.onscroll=()=>line.style.transform='scaleX('+article.scrollTop/Math.max(1,article.scrollHeight-article.clientHeight)+')'
+    dialog.querySelector('.language').onclick=()=>{
+      const section=[...article.children].reverse().find(el=>el.offsetTop<=article.scrollTop+80)
+      document.querySelector('#lang').click()
+      draw(i)
+      const next=dialog.querySelector('article')
+      if(section)next.scrollTop=next.querySelector('.'+section.className).offsetTop-80
+      if(slider){
+        const replacement=next.querySelector('input')
+        replacement.value=slider.value
+        replacement.oninput()
+      }
+      dialog.querySelector('.language').focus({preventScroll:true})
+    }
     dialog.querySelector('.return').onclick=leave
     dialog.querySelector('.next').onclick=()=>{
       if(!entering||progress<1)return
-      draw((current+1)%3)
-      history.replaceState({piece:current},'')
+      draw((current+1)%projects.length)
+      history.replaceState(history.state,'',url(current))
       dialog.querySelector('article').focus({preventScroll:true})
     }
   }
@@ -204,21 +247,23 @@ ${groups.map(group).join('')}
   function leave(){
     if(entering){
       entering=false
-      history.back()
+      if(history.state?.fromGallery)history.back()
+      else{
+        history.replaceState(null,'','#work')
+        fly(false)
+      }
     }
   }
   dialog.oncancel=e=>{e.preventDefault();leave()}
-  addEventListener('popstate',e=>{
-    if(e.state?.piece!=null)open(e.state.piece,false)
-    else if(dialog.open)fly(false)
+  addEventListener('popstate',()=>{
+    if(dialog.open&&!location.hash.startsWith('#work/'))fly(false)
   })
   async function open(i,push=true){
-    if(pending)return
-    pending=true
+    const request=++pending
     await loaded
-    pending=false
+    if(request!==pending||(!push&&location.hash!==url(i)))return
     draw(i)
-    if(push)history.pushState({piece:i},'')
+    if(push)history.pushState({fromGallery:true},'',url(i))
     if(!dialog.open)dialog.showModal()
     dialog.querySelector('article').focus({preventScroll:true})
     fly(true)

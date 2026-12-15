@@ -1,117 +1,86 @@
-// Build-time tool: writes the three project covers as SVG (1024 x 508).
-// Render them to WebP with art/covers.py (headless Chrome + Pillow), or any
-// rasteriser that supports SVG filters. The gallery expects equal sizes.
-import {mkdirSync, writeFileSync} from 'node:fs'
-
-const W = 1024, H = 508
-const mono = 'font-family="SFMono-Regular,Consolas,monospace"'
-const glow = (id, r) => `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${r}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`
-const svg = (defs, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${defs}</defs>${body}</svg>`
-// Deterministic pseudo-random numbers so rebuilding gives the same pictures.
-let seed = 7
-const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-
-function floor(color, horizon = 330) {
-  let lines = ''
-  for (let i = -14; i <= 14; i++) lines += `<path d="M${W / 2 + i * 22} ${horizon}L${W / 2 + i * 150} ${H}"/>`
-  for (let k = 0; k < 9; k++) {
-    const y = horizon + (H - horizon) * Math.pow(k / 8, 1.8)
-    lines += `<path d="M0 ${y.toFixed(1)}H${W}"/>`
-  }
-  return `<g stroke="${color}" stroke-width="1" opacity=".22">${lines}</g>`
+// Product posters for the gallery atlas. Figures come from dist/shots.
+import {readFileSync, writeFileSync} from 'node:fs'
+const out = new URL('./covers/',import.meta.url)
+const mono = 'font-family="Menlo,Consolas,monospace"'
+const text = (x,y,size,s,color='#f6fbff',extra='') =>
+  `<text x="${x}" y="${y}" font-size="${size}" fill="${color}" ${extra}>${s}</text>`
+const rect = (x,y,w,h,fill,rx=0) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}"/>`
+const bold='font-weight="700"'
+const end='text-anchor="end"'
+function frame(accent,base,inner,content){
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="508" viewBox="0 0 1024 508" font-family="Arial,PingFang SC,Microsoft YaHei,sans-serif">
+  <defs>
+    <radialGradient id="a" cx="26%" cy="45%" r="76%"><stop stop-color="${inner}"/><stop offset="1" stop-color="${base}"/></radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M0 48V0H48" fill="none" stroke="${accent}" stroke-opacity=".15"/></pattern>
+    <filter id="b" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="10"/></filter>
+    <filter id="shadow" x="-60%" y="-60%" width="220%" height="220%"><feDropShadow dx="-8" dy="16" stdDeviation="20" flood-color="#000" flood-opacity=".74"/></filter>
+  </defs>
+  ${rect(0,0,1024,508,'url(#a)')}${rect(0,0,1024,508,'url(#grid)')}
+  ${content.trim()}
+  <path d="M32 62V32H62M962 476H992V446" fill="none" stroke="${accent}" opacity=".6" stroke-width="2"/>
+  </svg>`
 }
-
-function wing() {
-  seed = 11
-  const teal = '#3DF5C8', blue = '#2A6F97'
-  let rows = '', feathers = ''
-  for (let r = 0; r < 6; r++) {
-    const y = 150 + r * 52
-    let spark = ''
-    for (let n = 0; n < 9; n++) spark += (n ? 'L' : 'M') + (316 + n * 9) + ' ' + (y + 14 - rand() * 22).toFixed(1)
-    const up = rand() > .3
-    rows += `<rect x="198" y="${y - 18}" width="92" height="10" rx="3" fill="#cfe9ff" opacity=".75"/>`
-      + `<rect x="198" y="${y}" width="56" height="7" rx="3" fill="#5f7f99"/>`
-      + `<path d="${spark}" fill="none" stroke="${up ? teal : '#ff4f6d'}" stroke-width="2.5"/>`
-      + `<rect x="${410 - 58}" y="${y - 16}" width="56" height="24" rx="5" fill="${up ? teal : '#ff4f6d'}" opacity=".9"/>`
-  }
-  for (let f = 0; f < 11; f++) {
-    const a = -0.95 + f * 0.13, len = 470 - f * 22
-    const x0 = 430, y0 = 300 - f * 4
-    const x1 = x0 + Math.cos(a) * len, y1 = y0 + Math.sin(a) * len * .72
-    const cx = x0 + Math.cos(a - .35) * len * .55, cy = y0 + Math.sin(a - .35) * len * .55
-    feathers += `<path d="M${x0} ${y0}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}" stroke="url(#feather)" stroke-width="${(15 - f).toFixed(1)}" stroke-linecap="round" fill="none" opacity="${(1 - f * .055).toFixed(2)}"/>`
-  }
-  const defs = glow('g', 7) + glow('soft', 18)
-    + `<radialGradient id="bg" cx="62%" cy="38%" r="80%"><stop offset="0" stop-color="#15384a"/><stop offset=".55" stop-color="#0b1620"/><stop offset="1" stop-color="#04080c"/></radialGradient>`
-    + `<linearGradient id="feather" x1="0" x2="1"><stop offset="0" stop-color="${blue}"/><stop offset=".6" stop-color="${teal}"/><stop offset="1" stop-color="#eafffa"/></linearGradient>`
-  return svg(defs, `<rect width="${W}" height="${H}" fill="url(#bg)"/>${floor(teal)}`
-    + `<g filter="url(#soft)" opacity=".55">${feathers}</g><g filter="url(#g)">${feathers}</g>`
-    + `<g transform="rotate(-6 300 260)"><rect x="170" y="70" width="268" height="400" rx="34" fill="#071017" stroke="${teal}" stroke-width="3" filter="url(#g)"/>`
-    + `<rect x="262" y="88" width="84" height="12" rx="6" fill="#1b2d3a"/>`
-    + `<text x="198" y="124" fill="${teal}" font-size="15" font-weight="bold" letter-spacing="3" ${mono}>WATCHLIST</text>`
-    + `<circle cx="402" cy="119" r="6" fill="${teal}" filter="url(#g)"/>${rows}</g>`
-    + `<text x="${W - 150}" y="${H - 84}" fill="${teal}" font-size="18" letter-spacing="6" text-anchor="end" ${mono}>TICKERWING // LIVE</text>`)
+function wing(zh){
+  const mint='#55ffcf'
+  const shot=readFileSync(new URL('../dist/shots/wing-detail-'+(zh?'zh':'en')+'.webp',import.meta.url)).toString('base64')
+  return frame(mint,'#030d16','#175052',`
+    <defs><linearGradient id="rim"><stop stop-color="#c6ffff"/><stop offset=".25" stop-color="#62827f"/><stop offset=".8" stop-color="#1a3334"/><stop offset="1" stop-color="#91c6cc"/></linearGradient></defs>
+    <g transform="rotate(-10 295 254)" filter="url(#shadow)">
+      <rect x="91" y="-63" width="412" height="930" rx="58" fill="#020404" stroke="url(#rim)" stroke-width="7"/>
+      <image x="102" y="-64" width="390" height="845" href="data:image/webp;base64,${shot}"/>
+      ${rect(82,128,7,66,'#7ea6ab',3)}${rect(82,209,7,66,'#7ea6ab',3)}
+    </g>
+    <circle cx="580" cy="144" r="12" fill="${mint}" filter="url(#b)"/><circle cx="580" cy="144" r="7" fill="${mint}"/>
+    ${text(604,153,26,'NVDA  /  14 DEC 26',mint,mono+' '+bold+' letter-spacing="2"')}
+    ${text(565,269,120,'123.62','#f5fbff',bold+' letter-spacing="-6"')}
+    ${rect(575,317,346,12,'#415159',5)}${rect(799,317,73,12,mint)}
+    <circle cx="592" cy="323" r="18" fill="white" filter="url(#b)"/><circle cx="592" cy="323" r="13" fill="white"/>
+    ${text(574,385,31,zh?'估值区间':'Value zone','#d1e4ee')}${text(920,385,32,'185 – 205',mint,bold+' '+end)}`)
 }
-
-function scan() {
-  seed = 23
-  const orange = '#FF8A1F', red = '#FF2E63'
-  let cells = '', blips = ''
-  for (let r = 0; r < 10; r++)
-    for (let c = 0; c < 9; c++) {
-      const v = rand()
-      const fill = v > .955 ? red : v > .9 ? orange : '#2a1a22'
-      cells += `<rect x="${110 + c * 46}" y="${70 + r * 38}" width="38" height="30" fill="${fill}"${fill === '#2a1a22' ? '' : ' filter="url(#g)"'}/>`
-    }
-  for (let b = 0; b < 9; b++) {
-    const a = rand() * Math.PI * 2, d = 40 + rand() * 150
-    blips += `<circle cx="${(770 + Math.cos(a) * d).toFixed(1)}" cy="${(250 + Math.sin(a) * d).toFixed(1)}" r="${b % 3 ? 4 : 7}" fill="${b % 4 ? orange : red}" filter="url(#g)"/>`
+function cart(zh){
+  const lime='#c6ff54',ink='#152009'
+  let bars=''
+  for(let x=194,n=0;x<450;n++){
+    const w=[4,9,3,2,5,2,7,4,2,2][n%10]
+    bars+=rect(x,316,w,62,ink)
+    x+=w+3+n%4
   }
-  let rings = ''
-  for (let k = 1; k <= 4; k++) rings += `<circle cx="770" cy="250" r="${k * 50}" fill="none" stroke="${orange}" stroke-width="${k === 4 ? 2.5 : 1}" opacity="${k === 4 ? .9 : .35}"/>`
-  const labels = ['8-K', 'ATM', 'DIL', 'TRD', 'OPT', 'PE', 'VOL', 'EPS', 'CTA'].map((t, i) => `<text x="${129 + i * 46}" y="56" fill="#d9b9a8" font-size="12" text-anchor="middle" ${mono}>${t}</text>`).join('')
-  const defs = glow('g', 6)
-    + `<radialGradient id="bg" cx="75%" cy="45%" r="75%"><stop offset="0" stop-color="#3a1420"/><stop offset=".6" stop-color="#140d12"/><stop offset="1" stop-color="#07050a"/></radialGradient>`
-    + `<linearGradient id="sweep" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="${orange}" stop-opacity="0"/><stop offset="1" stop-color="${orange}" stop-opacity=".55"/></linearGradient>`
-    + `<linearGradient id="line" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${orange}" stop-opacity="0"/><stop offset=".5" stop-color="${orange}" stop-opacity=".5"/><stop offset="1" stop-color="${orange}" stop-opacity="0"/></linearGradient>`
-  return svg(defs, `<rect width="${W}" height="${H}" fill="url(#bg)"/>${floor(red, 400)}${labels}${cells}`
-    + `<rect x="90" y="214" width="440" height="44" fill="url(#line)"/><path d="M90 236H530" stroke="${orange}" stroke-width="2" filter="url(#g)"/>`
-    + `${rings}<path d="M770 250L970 250A200 200 0 0 0 911 108Z" fill="url(#sweep)" transform="rotate(-18 770 250)"/>`
-    + `<path d="M770 250L960 188" stroke="${orange}" stroke-width="3" filter="url(#g)"/>${blips}`
-    + `<text x="${W - 150}" y="${H - 84}" fill="${orange}" font-size="18" letter-spacing="6" text-anchor="end" ${mono}>SCAN // PRE-MARKET</text>`)
+  return frame(lime,'#091008','#354c1b',`
+    <g transform="rotate(-9 322 254)" filter="url(#shadow)">
+      <path fill="${lime}" d="M155 42H489V466l-33-17-34 17-33-17-34 17-33-17-33 17-34-17-33 17-34-17-33 17Z"/>
+      ${text(194,123,26,zh?'椰子水':'COCONUT WATER',ink,mono+' '+bold+' letter-spacing="2"')}
+      <path stroke="${ink}" stroke-width="2" stroke-dasharray="6 6" d="M194 147H450"/>
+      ${text(185,285,167,'1L',ink,bold+' letter-spacing="-12"')}${bars}
+    </g>
+    ${text(555,111,zh?28:24,zh?'Coles 每件便宜':'COLES · LESS PER UNIT',lime,mono+' '+bold)}
+    ${text(546,245,140,'$0.20','#fbfff6',bold+' letter-spacing="-8"')}
+    ${rect(554,279,365,1,'#556644')}${rect(554,341,365,1,'#556644')}
+    ${text(554,324,34,'Coles')}${text(919,324,36,'$3.30',lime,end+' '+bold)}
+    ${text(554,385,34,'Woolworths')}${text(919,385,36,'$3.50','white',end+' '+bold)}
+    ${text(554,423,21,zh?'Woolworths 买两件时的单价':'Woolworths price when buying two','#cbd8b8')}`)
 }
-
-function cart() {
-  seed = 5
-  const lime = '#C6FF3D', pink = '#FF4F6D'
-  let chart = '', y = 150
-  for (let n = 0; n <= 24; n++) {
-    y += (rand() - .27) * 18
-    chart += (n ? 'L' : 'M') + (560 + n * 17) + ' ' + y.toFixed(1)
+function scan(zh){
+  const amber='#ffad59'
+  let radar='',rows=''
+  for(let r=56;r<320;r+=56)radar+=`<circle cx="239" cy="254" r="${r}" stroke="#ffc581" stroke-opacity=".4" fill="none" stroke-width="1.5"/>`
+  for(const [x,y] of [[152,148],[102,307],[271,354],[294,180]]){
+    radar+=`<circle cx="${x}" cy="${y}" r="15" fill="#ff7204" filter="url(#b)"/><circle cx="${x}" cy="${y}" r="8" fill="${x===102?'#ff686a':amber}"/>`
   }
-  const cartPath = 'M90 150h70l52 190h250l44-150H190'
-  const defs = glow('g', 6) + glow('soft', 16)
-    + `<radialGradient id="bg" cx="40%" cy="40%" r="80%"><stop offset="0" stop-color="#26301a"/><stop offset=".55" stop-color="#111417"/><stop offset="1" stop-color="#06070a"/></radialGradient>`
-  const tag = (x, y, rot, color, top, big, strike) => `<g transform="rotate(${rot} ${x} ${y})">`
-    + `<path d="M${x} ${y}h170l26 32-26 32H${x}Z" fill="#0d1012" stroke="${color}" stroke-width="3" filter="url(#g)"/>`
-    + `<circle cx="${x + 172}" cy="${y + 32}" r="6" fill="none" stroke="${color}" stroke-width="2.5"/>`
-    + `<text x="${x + 16}" y="${y + 24}" fill="#9aa3ab" font-size="13" letter-spacing="2" ${mono}>${top}</text>`
-    + `<text x="${x + 16}" y="${y + 50}" fill="${color}" font-size="22" font-weight="bold" ${mono}>${big}</text>`
-    + (strike ? `<path d="M${x + 12} ${y + 43}h${148}" stroke="${color}" stroke-width="3"/>` : '') + '</g>'
-  return svg(defs, `<rect width="${W}" height="${H}" fill="url(#bg)"/>${floor(lime, 390)}`
-    + `<g fill="none" stroke="${lime}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"><path d="${cartPath}" filter="url(#soft)" opacity=".6"/><path d="${cartPath}" filter="url(#g)"/>`
-    + `<path d="M228 240h228M244 290h196" stroke-width="5" opacity=".7"/></g>`
-    + `<circle cx="240" cy="392" r="24" fill="none" stroke="${lime}" stroke-width="8" filter="url(#g)"/><circle cx="430" cy="392" r="24" fill="none" stroke="${lime}" stroke-width="8" filter="url(#g)"/>`
-    + `<path d="${chart}" fill="none" stroke="${lime}" stroke-width="3" filter="url(#g)"/>`
-    + `<path d="M560 330H968" stroke="#3a4046" stroke-dasharray="4 8"/>`
-    + tag(600, 210, -4, lime, 'STORE A', '$1.20/100G', false)
-    + tag(720, 300, 5, pink, 'STORE B', '$1.45/100G', true)
-    + `<text x="${W - 150}" y="${H - 84}" fill="${lime}" font-size="18" letter-spacing="6" text-anchor="end" ${mono}>PRICE CART // −17%</text>`)
+  const table=[['QQQ','631.80','−1.4%'],['NVDA','123.62','−3.1%'],['GOOG','263.04','−0.7%']]
+  for(const [i,[symbol,price,delta]] of table.entries()){
+    const y=270+i*65,c=i===1?amber:'#fffcf7'
+    rows+=rect(351,y-46,539,1,'#664135')+text(368,y,35,symbol,c,mono+' '+bold)+text(673,y,35,price,c,mono+' '+end)+text(872,y,35,delta,'#ff9682',mono+' '+end)
+  }
+  return frame(amber,'#140c10','#8d3411',`
+    <defs><linearGradient id="mail" x2="1" y2="1"><stop stop-color="#39221c"/><stop offset="1" stop-color="#0f0b10"/></linearGradient>
+    <linearGradient id="beam" x2="0" y2="1"><stop stop-color="#ff7516" stop-opacity="0"/><stop offset="1" stop-color="#ff9b30" stop-opacity=".7"/></linearGradient></defs>
+    ${radar}<path d="M239 254L266 -48H763Z" fill="url(#beam)"/><path d="M239 254L763 -48" stroke="#ffcb82" stroke-width="3"/>
+    <rect x="326" y="66" width="590" height="376" rx="17" fill="url(#mail)" stroke="#b27e60" stroke-width="2" filter="url(#shadow)"/>
+    <path d="M359 104h40v30h-40ZM359 106l20 15 20-15" stroke="${amber}" stroke-width="3" fill="none" stroke-linejoin="round"/>
+    ${text(417,132,36,zh?'尾盘简报':'Closing report','white',bold)}${text(875,130,24,'14 DEC 26',amber,mono+' '+end)}
+    ${text(368,202,26,zh?'代码':'Ticker','#d9bcae')}${text(673,202,26,zh?'收盘':'Close','#d9bcae',end)}${text(872,202,26,zh?'涨跌':'Change','#d9bcae',end)}
+    ${rect(351,289,539,65,'#492716')}${rect(351,289,6,65,amber)}${rows}`)
 }
-
-const out = new URL('./covers/', import.meta.url)
-mkdirSync(out, {recursive: true})
-for (const [name, make] of [['wing', wing], ['scan', scan], ['cart', cart]])
-  writeFileSync(new URL(name + '.svg', out), make())
-console.log('wrote art/covers/{wing,scan,cart}.svg')
+for(const [key,make] of Object.entries({wing,cart,scan}))
+  for(const zh of [false,true])writeFileSync(new URL(key+(zh?'-zh':'')+'.svg',out),make(zh))

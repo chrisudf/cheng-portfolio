@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#03090c">
-  <title>Cheng Q — Software Engineer</title>
-  <meta name="description" content="Cheng Qiu’s portfolio: a stock-watching mobile app, a filing scanner and a grocery price extension.">
+  <title>Cheng Qiu — Full-stack Engineer</title>
+  <meta name="description" content="Full-stack engineer in Brisbane. Explore my mobile apps, data tools, browser extension and interactive WebGL portfolio.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Cheng Q — Software Engineer">
-  <meta property="og:description" content="Cheng Qiu’s portfolio: a stock-watching mobile app, a filing scanner and a grocery price extension.">
+  <meta property="og:title" content="Cheng Qiu — Full-stack Engineer">
+  <meta property="og:description" content="Full-stack engineer in Brisbane. Explore my mobile apps, data tools, browser extension and interactive WebGL portfolio.">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="style.css">
@@ -82,12 +82,13 @@
               </g>
             </svg>
           </h1>
-          <p class="role">Engineer <span>/</span> Builder</p>
+          <p class="role" data-cn="全栈工程师">Full-stack engineer</p>
+          <p class="tagline" data-cn="我把自己想用的工具做出来。">I build tools I wish existed.</p>
       </div>
     </div>
     <div class="rail wrap">
       <div class="location"><svg class="icon"><use href="#globe"/></svg> Brisbane, AU <span>/</span> <time id="time"></time></div>
-      <a href="#work" class="scroll" data-cn="探索作品">Scroll to explore</a>
+      <a href="#work" class="scroll" data-cn="查看作品 ↓">Explore my work ↓</a>
       <button id="breach" aria-pressed="false">
         <svg width="36" height="36" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
           <circle cx="20" cy="20" r="18" opacity=".38"/>
@@ -109,37 +110,79 @@
       </div>
     </div>
     <div class="projects">
-      <button class="project" aria-haspopup="dialog">
-        <span class="cover"><img src="wing.webp" alt="" width="1024" height="508" loading="lazy" decoding="async"></span>
-        <span class="name">TickerWing</span><span class="category" data-cn="移动应用">Mobile app</span>
+      <button class="project" data-slug="tickerwing" aria-haspopup="dialog">
+        <span class="cover"><img src="wing.webp" data-zh="wing-zh.webp" alt="" width="1024" height="508" loading="lazy" decoding="async"></span>
+        <span class="caption">
+          <span class="category"><span data-cn="移动应用">Mobile app</span> / React Native · FastAPI</span>
+          <span class="name">TickerWing</span>
+          <span class="summary" data-cn="一眼看出哪些自选股接近你设定的估值区间。">See which stocks are nearing the valuation range you set.</span>
+          <span class="action" data-cn="查看项目 ↗">View project ↗</span>
+        </span>
       </button>
-      <button class="project" aria-haspopup="dialog">
-        <span class="cover"><img src="scan.webp" alt="" width="1024" height="508" loading="lazy" decoding="async"></span>
-        <span class="name">Watchlist Scanner</span><span class="category" data-cn="数据自动化">Data automation</span>
+      <button class="project" data-slug="price-cart" aria-haspopup="dialog">
+        <span class="cover"><img src="cart.webp" data-zh="cart-zh.webp" alt="" width="1024" height="508" loading="lazy" decoding="async"></span>
+        <span class="caption">
+          <span class="category"><span data-cn="浏览器插件">Chrome extension</span> / JavaScript · MV3</span>
+          <span class="name">Price Cart</span>
+          <span class="summary" data-cn="在商品页比较 Coles 和 Woolworths 的同款单价，多件优惠也算进去。">Compare Coles and Woolworths prices per item, including multi-buy deals.</span>
+          <span class="action" data-cn="查看项目 ↗">View project ↗</span>
+        </span>
       </button>
-      <button class="project" aria-haspopup="dialog">
-        <span class="cover"><img src="cart.webp" alt="" width="1024" height="508" loading="lazy" decoding="async"></span>
-        <span class="name">Price Cart</span><span class="category" data-cn="浏览器插件">Browser extension</span>
+      <button class="project" data-slug="watchlist-scanner" aria-haspopup="dialog">
+        <span class="cover"><img src="scan.webp" data-zh="scan-zh.webp" alt="" width="1024" height="508" loading="lazy" decoding="async"></span>
+        <span class="caption">
+          <span class="category"><span data-cn="数据自动化">Automation</span> / Python · SEC EDGAR</span>
+          <span class="name">Watchlist Scanner</span>
+          <span class="summary" data-cn="开盘后和收盘前，各收到一封按优先级排好的自选股简报。">Get a ranked watchlist briefing after the open and another before the close.</span>
+          <span class="action" data-cn="查看项目 ↗">View project ↗</span>
+        </span>
+      </button>
+      <button class="project" data-slug="blackwall" aria-haspopup="dialog">
+        <span class="cover"><img src="blackwall.webp" alt="" width="1024" height="508" loading="lazy" decoding="async"><img class="mesh" src="mesh.webp" alt="" width="1024" height="508" loading="lazy" decoding="async"></span>
+        <span class="caption">
+          <span class="category"><span data-cn="创意编程">Creative coding</span> / WebGL · GLSL</span>
+          <span class="name">Blackwall</span>
+          <span class="summary" data-cn="穿过黑墙，走进我用原生 WebGL 搭建的作品展厅。">Step through the gate into a 3D gallery built with native WebGL.</span>
+          <span class="action" data-cn="查看项目 ↗">View project ↗</span>
+        </span>
       </button>
     </div>
     <div class="deck" hidden>
-      <div class="meter"><span id="counter" aria-live="polite">01</span><span class="tracks"></span>03</div>
+      <div class="meter"><span id="counter" aria-live="polite">01</span><span class="tracks"></span>04</div>
       <div class="help"><button aria-label="Previous project">←</button><span data-cn="左右切换作品">Switch project</span><button aria-label="Next project">→</button></div>
     </div>
   </section>
   <section id="about" tabindex="-1" class="split">
     <div class="wrap profile">
-    <h2><i class="stripes"></i><span data-cn="关于我">About me</span></h2>
-      <svg class="signature" viewBox="0 0 856 156" role="img" aria-label="Cheng Q"><use href="#name" fill="currentColor"/></svg>
-      <p data-cn="我是 Cheng，常驻布里斯班的全栈工程师。我做的大多是先给自己用的工具：把自选股装进口袋的手机 app、开盘前读完公告的扫描器、替我盯着超市价格的浏览器插件。离开键盘时，我在打拳，或者又回到了夜之城。">I’m Cheng, a full-stack software engineer in Brisbane. Most of what I build starts as a tool I need myself: an app that keeps my watchlist in my pocket, a scanner that reads the filings before the bell, an extension that watches grocery prices for me. Away from the keyboard I’m boxing, or back in Night City.</p>
-      <p class="category" data-cn="全栈开发  /  数据自动化  /  移动应用">Full-stack / Automation / Mobile</p>
+      <div class="bio-copy">
+      <h2><i class="stripes"></i><span data-cn="关于我">About me</span></h2>
+      <p data-cn="我是 Cheng，一名住在布里斯班的全栈工程师。">I’m Cheng, a full-stack engineer based in Brisbane.</p>
+      <p data-cn="我做的项目，大多始于一件不想再手动做的事。早上起来翻公告，在两个超市网站之间来回比价，或者弄清楚昨晚市场发生了什么。">Most of my projects start with something I’m tired of doing by hand. Reading filings over breakfast. Comparing groceries across two tabs. Catching up on what changed overnight.</p>
+      <p data-cn="于是我把这些事做成了工具。从采集数据、搭建后端，到做出每天打开的应用，我喜欢把整个过程亲手做完。">I build the whole thing, from the data pipelines and APIs to the apps I use every day.</p>
+      <p data-cn="离开键盘后，我在拳馆，或者在夜之城。">Away from the keyboard, I’m usually boxing or wandering through Night City.</p>
       <a href="#contact" class="reach"><span data-cn="联系我">Get in touch</span> ↘</a>
+      </div>
+      <aside class="identity">
+        <img src="cheng.webp" width="570" height="760" alt="Cheng Qiu" loading="lazy" decoding="async">
+        <div class="id-tag"><span data-cn="个人档案">Profile</span> &nbsp; // &nbsp; CQ–01</div>
+        <div class="id-data">
+          <strong>Cheng Qiu</strong>
+          <dl>
+            <dt data-cn="常驻">Location</dt><dd data-cn="澳大利亚 · 布里斯班">Brisbane, AU</dd>
+            <dt data-cn="方向">Focus</dt><dd data-cn="全栈开发">Full-stack engineering</dd>
+            <dt data-cn="兴趣">Interests</dt><dd data-cn="市场 · 拳击 · 游戏">Markets · Boxing · Gaming</dd>
+          </dl>
+        </div>
+      </aside>
     </div>
   </section>
   <section id="contact" tabindex="-1" class="split">
     <div class="wrap address">
-      <h2 data-cn="联系我">Get in touch</h2>
-    <div class="email"><a href="mailto:chengqiu03@gmail.com">chengqiu03@gmail.com</a><button id="copy" title="Copy email"><svg class="icon" viewBox="0 0 20 20"><path d="M7 7H18V18H7ZM13 4V2H2V13H4"/></svg><span aria-live="polite" data-cn="复制">Copy</span></button></div>
+      <div class="channel"><span data-cn="联系我">Get in touch</span></div>
+      <h2><span data-cn="一起做点">Let’s build</span><span data-cn="有意思的事。">something.</span></h2>
+      <p data-cn="有个想法、一个项目，或者只是想打个招呼？">Have an idea, a project, or just want to say hello?</p>
+    <div class="email"><a href="mailto:chengqiu03@gmail.com">chengqiu03@gmail.com</a><button id="copy" title="Copy email"><svg class="icon" viewBox="0 0 20 20"><path d="M7 7H18V18H7ZM13 4V2H2V13H4"/></svg><span aria-live="polite"></span></button></div>
+      <a class="reach external" href="https://github.com/chrisudf" target="_blank" rel="noopener">GitHub ↗</a>
     </div>
     <footer class="wrap"><span>© 2026 Cheng Q</span><div class="barcode"></div><a href="#home" data-cn="回到顶部">Back to top</a></footer>
   </section>
